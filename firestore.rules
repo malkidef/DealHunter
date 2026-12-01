@@ -185,7 +185,10 @@ service cloud.firestore {
       function acceptedDealRequest() {
         return exists(/databases/$(database)/documents/matchRequests/$(request.resource.data.requestId))
           && get(/databases/$(database)/documents/matchRequests/$(request.resource.data.requestId)).data.status == "accepted"
-          && get(/databases/$(database)/documents/matchRequests/$(request.resource.data.requestId)).data.participantUids == request.resource.data.participantUids;
+          && get(/databases/$(database)/documents/matchRequests/$(request.resource.data.requestId)).data.participantUids == request.resource.data.participantUids
+          // Une proposition doit conserver exactement les rôles vendeur/acheteur de la demande acceptée.
+          && get(/databases/$(database)/documents/matchRequests/$(request.resource.data.requestId)).data.sellerUid == request.resource.data.sellerUid
+          && get(/databases/$(database)/documents/matchRequests/$(request.resource.data.requestId)).data.buyerUid == request.resource.data.buyerUid;
       }
       allow read: if request.auth != null && request.auth.uid in resource.data.participantUids;
       allow create: if hasVerifiedEmail()
