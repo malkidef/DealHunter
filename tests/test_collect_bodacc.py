@@ -13,8 +13,6 @@ class BodaccCollectorTests(unittest.TestCase):
             {"Retry-After": "0"}, io.BytesIO(b"")
         )
         response = io.BytesIO(b'{"results": []}')
-        response.__enter__ = lambda: response
-        response.__exit__ = lambda *args: None
         with patch("scripts.collect_bodacc.urllib.request.urlopen", side_effect=[rate_limited, response]) as urlopen, \
              patch("scripts.collect_bodacc.time.sleep") as sleep:
             self.assertEqual(get_json("https://example.test/api"), {"results": []})
