@@ -446,6 +446,10 @@ describe("Règles Firestore DealHunter — schéma actuellement utilisé", () =>
       sellerConfirmed:false,buyerConfirmed:false,createdAt:new Date(),updatedAt:new Date()
     };
     await assertSucceeds(setDoc(doc(alice,"deals","deal-1"),proposal));
+    // Les deux participants ne peuvent pas inverser les rôles de la demande acceptée.
+    await assertFails(setDoc(doc(alice,"deals","inverted-roles"),{
+      ...proposal,sellerUid:"bob",buyerUid:"alice"
+    }));
     await assertSucceeds(getDoc(doc(bob,"deals","deal-1")));
     await assertFails(getDoc(doc(outsider,"deals","deal-1")));
     await assertFails(setDoc(doc(alice,"deals","fake"),{...proposal,commissionRate:99}));

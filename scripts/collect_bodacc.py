@@ -4,6 +4,8 @@ import json
 import os
 import urllib.parse
 import urllib.request
+import time
+from urllib.error import HTTPError, URLError
 from datetime import datetime, timezone
 
 BASE = "https://bodacc-datadila.opendatasoft.com/api/explore/v2.1"
@@ -14,10 +16,28 @@ API_URL = "https://bodacc-datadila.opendatasoft.com/explore/dataset/annonces-com
 HEADERS = {"User-Agent": "DealHunter/0.1 (BODACC open-data reuse)"}
 
 
-def get_json(url):
+def get_json(url, attempts=4, backoff_seconds=1):
+    """Retry temporary API failures (rate limits, server errors and network errors)."""
     request = urllib.request.Request(url, headers=HEADERS)
-    with urllib.request.urlopen(request, timeout=45) as response:
-        return json.loads(response.read().decode("utf-8-sig"))
+    for attempt in range(attempts):
+        try:
+            with urllib.request.urlopen(request, timeout=45) as response:
+                return json.loads(response.read().decode("utf-8-sig"))
+        except HTTPError as error:
+            retryable = error.code == 429 or error.code in (500, 502, 503, 504)
+            if not retryable or attempt == attempts - 1:
+                raise
+            retry_after = error.headers.get("Retry-After") if error.headers else None
+            try:
+                delay = max(0, int(retry_after)) if retry_after is not None else backoff_seconds * (2 ** attempt)
+            except (TypeError, ValueError):
+                delay = backoff_seconds * (2 ** attempt)
+            time.sleep(delay)
+        except URLError:
+            if attempt == attempts - 1:
+                raise
+            time.sleep(backoff_seconds * (2 ** attempt))
+    raise RuntimeError("API BODACC indisponible après plusieurs tentatives.")
 
 
 def build_api_url(limit=100):
