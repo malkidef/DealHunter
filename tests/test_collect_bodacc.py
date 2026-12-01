@@ -1,9 +1,38 @@
+import io
 import unittest
+from unittest.mock import patch
+from urllib.error import HTTPError
 
-from scripts.collect_bodacc import build_api_url, normalize_notice
+from scripts.collect_bodacc import build_api_url, get_json, normalize_notice
 
 
 class BodaccCollectorTests(unittest.TestCase):
+    def test_get_json_retries_after_rate_limit(self):
+        rate_limited = HTTPError(
+            "https://example.test/api", 429, "Too Many Requests",
+            {"Retry-After": "0"}, io.BytesIO(b"")
+        )
+        response = io.BytesIO(b'{"results": []}')
+        response.__enter__ = lambda: response
+        response.__exit__ = lambda *args: None
+        with patch("scripts.collect_bodacc.urllib.request.urlopen", side_effect=[rate_limited, response]) as urlopen, \
+             patch("scripts.collect_bodacc.time.sleep") as sleep:
+            self.assertEqual(get_json("https://example.test/api"), {"results": []})
+        self.assertEqual(urlopen.call_count, 2)
+        sleep.assert_called_once_with(0)
+
+    def test_get_json_does_not_retry_permanent_http_error(self):
+        bad_request = HTTPError(
+            "https://example.test/api", 400, "Bad Request",
+            {}, io.BytesIO(b"")
+        )
+        with patch("scripts.collect_bodacc.urllib.request.urlopen", side_effect=bad_request) as urlopen, \
+             patch("scripts.collect_bodacc.time.sleep") as sleep:
+            with self.assertRaises(HTTPError):
+                get_json("https://example.test/api")
+        urlopen.assert_called_once()
+        sleep.assert_not_called()
+
     def test_api_url_uses_official_dataset_and_sales_filter(self):
         url = build_api_url()
         self.assertIn("/catalog/datasets/annonces-commerciales/records?", url)
