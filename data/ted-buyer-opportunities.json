@@ -2,10 +2,10 @@
   "source": "TED — API officielle de recherche",
   "source_url": "https://docs.ted.europa.eu/api/latest/search.html",
   "license": "Réutilisation des avis publiés selon les conditions TED applicables",
-  "query": "publication-date>=20261020 SORT BY publication-date DESC",
-  "collected_at": "2026-12-04T06:14:46.215132+00:00",
+  "query": "publication-date>=20261021 SORT BY publication-date DESC",
+  "collected_at": "2026-12-05T14:38:30.706511+00:00",
   "count": 100,
-  "total_available": 124058,
+  "total_available": 120323,
   "notices": [
     {
       "id": "844852-2026",
