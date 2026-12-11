@@ -68,8 +68,8 @@
 
 ## Protection des données
 
-- [ ] Vérifier que l'aperçu JSON est téléchargeable uniquement par un compte connecté.
-- [ ] Vérifier que l'aperçu contient uniquement les données appartenant au compte demandeur.
+- [ ] Vérifier que l'export élargi JSON est téléchargeable uniquement par un compte connecté.
+- [ ] Vérifier que l'export contient uniquement les données appartenant au compte demandeur.
 - [ ] Vérifier que l’export pagine au-delà de 200 documents sans doublons ni omission.
 - [ ] Vérifier les demandes de mise en relation et ventes accessibles uniquement aux participants.
 - [ ] Vérifier que seuls les messages écrits par le compte et ses propres coordonnées sont inclus.
