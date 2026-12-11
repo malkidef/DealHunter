@@ -369,3 +369,6 @@ L'export élargi JSON est présent dans l'interface de la branche d'audit et cou
 La revue du parcours commercial a identifié un cas à verrouiller : lors de la création d'une proposition, les deux UID pouvaient être les participants corrects tout en inversant les rôles vendeur/acheteur par rapport à la mise en relation acceptée. Les règles Firestore ont été renforcées pour exiger que `sellerUid` et `buyerUid` de la vente correspondent exactement aux rôles de la demande acceptée. Un test négatif couvre désormais l'inversion des rôles.
 
 Les deux copies des règles (`firestore.rules` et `firebase/firestore.rules`) ont été resynchronisées. La nouvelle version doit encore obtenir un passage complet du workflow Firestore dans GitHub Actions avant que cette correction soit considérée comme validée. Aucun déploiement des règles n'a été effectué.
+
+
+La création de proposition côté client utilise maintenant un identifiant déterministe par mise en relation et proposant, avec une transaction Firestore qui vérifie l'absence du document avant création. Cela évite de créer une seconde proposition identique lors d'une nouvelle tentative après une réponse réseau incertaine. Le parcours doit encore être validé en recette réelle à deux comptes.
