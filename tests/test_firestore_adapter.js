@@ -1,7 +1,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const matching = require("../functions/matching/src/main.js");
-const { adaptPublicOffer, adaptPublicNeed } = require("../functions/matching/src/firestore-adapter.js");
+const matching = require("../firebase/functions/src/lib/product-matching.js");
+const { adaptPublicOffer, adaptPublicNeed } = require("../firebase/functions/src/lib/firestore-adapter.js");
 
 const offer = {
   ownerUid: "seller-uid", company: "Entreprise A", product: "Moteurs électriques",
