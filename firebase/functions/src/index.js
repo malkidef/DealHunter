@@ -3,6 +3,7 @@ const { initializeApp } = require("firebase-admin/app");
 const { getFirestore, FieldValue } = require("firebase-admin/firestore");
 const crypto = require("node:crypto");
 const matching = require("../../../functions/matching/src/main.js");
+const { adaptPublicOffer, adaptPublicNeed } = require("../../../functions/matching/src/firestore-adapter.js");
 
 initializeApp();
 const db = getFirestore();
@@ -10,37 +11,11 @@ const PAGE_SIZE = 500;
 const MAX_SCAN = 5000;
 
 function asListing(id, data) {
-  return {
-    $id: id,
-    companyId: data.companyId,
-    productName: data.productName,
-    category: data.category,
-    quantity: data.quantity,
-    unit: data.unit,
-    unitPrice: data.unitPrice,
-    currency: data.currency || "EUR",
-    city: data.city || "",
-    countryCode: data.countryCode || "FR",
-    status: data.status,
-    availableUntil: data.availableUntil || null
-  };
+  return adaptPublicOffer(id, data);
 }
 
 function asRequest(id, data) {
-  return {
-    $id: id,
-    companyId: data.companyId,
-    productName: data.productName,
-    category: data.category,
-    quantity: data.quantity,
-    unit: data.unit,
-    maxUnitPrice: data.maxUnitPrice ?? null,
-    currency: data.currency || "EUR",
-    city: data.city || "",
-    countryCode: data.countryCode || "FR",
-    status: data.status,
-    neededBy: data.neededBy || null
-  };
+  return adaptPublicNeed(id, data);
 }
 
 async function loadByStatus(collectionName, status) {
@@ -78,6 +53,12 @@ async function createSuggestions(listingDoc, requestDocs) {
       tx.create(ref, {
         listingId: listing.$id,
         requestId: request.$id,
+        sellerUid: listing.companyId,
+        buyerUid: request.companyId,
+        participantUids: [listing.companyId, request.companyId],
+        sellerCompany: listing.company,
+        buyerCompany: request.company,
+        product: listing.productName,
         sellerCompanyId: listing.companyId,
         buyerCompanyId: request.companyId,
         compatibilityScore: score,
@@ -90,22 +71,22 @@ async function createSuggestions(listingDoc, requestDocs) {
   return created;
 }
 
-exports.matchOnSellerWrite = onDocumentWritten("seller_listings/{listingId}", async (event) => {
+exports.matchOnSellerWrite = onDocumentWritten("publicOffers/{listingId}", async (event) => {
   if (!event.data?.after?.exists) return;
   const data = event.data.after.data();
   if (data.status !== "active") return;
-  const requests = await loadByStatus("buyer_requests", "open");
+  const requests = await loadByStatus("publicNeeds", "active");
   const created = await createSuggestions(event.data.after, requests);
-  console.log(JSON.stringify({ event: "seller_write", listingId: event.params.listingId, scannedRequests: requests.length, created }));
+  console.log(JSON.stringify({ event: "public_offer_write", listingId: event.params.listingId, scannedRequests: requests.length, created }));
 });
 
-exports.matchOnBuyerWrite = onDocumentWritten("buyer_requests/{requestId}", async (event) => {
+exports.matchOnBuyerWrite = onDocumentWritten("publicNeeds/{requestId}", async (event) => {
   if (!event.data?.after?.exists) return;
   const data = event.data.after.data();
-  if (data.status !== "open") return;
-  const listings = await loadByStatus("seller_listings", "active");
+  if (data.status !== "active") return;
+  const listings = await loadByStatus("publicOffers", "active");
   const created = await createSuggestionsFromRequest(listings, event.data.after);
-  console.log(JSON.stringify({ event: "buyer_write", requestId: event.params.requestId, scannedListings: listings.length, created }));
+  console.log(JSON.stringify({ event: "public_need_write", requestId: event.params.requestId, scannedListings: listings.length, created }));
 });
 
 async function createSuggestionsFromRequest(listingDocs, requestDoc) {
@@ -125,6 +106,12 @@ async function createSuggestionsFromRequest(listingDocs, requestDoc) {
       tx.create(ref, {
         listingId: listing.$id,
         requestId: request.$id,
+        sellerUid: listing.companyId,
+        buyerUid: request.companyId,
+        participantUids: [listing.companyId, request.companyId],
+        sellerCompany: listing.company,
+        buyerCompany: request.company,
+        product: listing.productName,
         sellerCompanyId: listing.companyId,
         buyerCompanyId: request.companyId,
         compatibilityScore: score,
