@@ -43,6 +43,7 @@
 ## Accord commercial et avis
 
 - [ ] Créer une proposition fictive après acceptation de la mise en relation.
+- [ ] Répéter l'envoi après une réponse réseau incertaine et vérifier qu'aucune proposition en double n'est créée pour le même compte.
 - [ ] Vérifier que seul le destinataire peut l'accepter.
 - [ ] Vérifier que le statut ne devient « terminé » qu'après les deux confirmations indépendantes.
 - [ ] Vérifier qu'un seul participant ne peut pas confirmer à la place de l'autre.
