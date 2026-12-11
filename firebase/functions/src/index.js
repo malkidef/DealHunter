@@ -137,8 +137,9 @@ async function createSuggestionsFromRequest(listingDocs, requestDoc) {
   return created;
 }
 
-// Marketplace payments and seller commission workflow
-Object.assign(exports, require("./payments.js"));
+// Stripe reste volontairement non exporté : le schéma des ventes actuel est incompatible.
+// Ne pas réactiver avant migration, tests d’intégration et validation explicite du propriétaire.
+// Le module payments.js est conservé comme code de travail, mais aucune callable Stripe n’est publiée par cet entrypoint.
 
 
 // Notifications métier : création exclusivement côté serveur (Admin SDK).
