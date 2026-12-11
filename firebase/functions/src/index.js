@@ -197,6 +197,71 @@ exports.notifyOnMatchRequestDecision = onDocumentUpdated("matchRequests/{request
   });
 });
 
+// Notifications pour les mises en relation de services et de travail.
+// Elles utilisent les mêmes IDs idempotents que les autres notifications métier.
+async function notifyOnTypedRequestCreated(event, collectionLabel, title, subjectField) {
+  const request = event.data?.data();
+  if (!request || request.status !== "pending") return;
+  await createPrivateNotification({
+    eventId: event.id,
+    recipientUid: request.recipientUid,
+    type: `${collectionLabel}_request`,
+    title,
+    body: `${String(request.requesterCompany || request.candidateTitle || "Un membre DealHunter").slice(0, 120)} souhaite vous contacter au sujet de ${String(request[subjectField] || "une mise en relation").slice(0, 160)}.`,
+    relatedId: event.params.requestId
+  });
+}
+
+async function notifyOnTypedRequestDecision(event, collectionLabel, title) {
+  const before = event.data?.before?.data();
+  const after = event.data?.after?.data();
+  if (!before || !after || before.status !== "pending" || !["accepted", "rejected"].includes(after.status)) return;
+  await createPrivateNotification({
+    eventId: event.id,
+    recipientUid: after.requesterUid,
+    type: `${collectionLabel}_${after.status}`,
+    title,
+    body: after.status === "accepted"
+      ? "Votre demande a été acceptée. Vous pouvez poursuivre l'échange dans DealHunter."
+      : "Votre demande de mise en relation a été refusée.",
+    relatedId: event.params.requestId
+  });
+}
+
+async function notifyOnTypedMessageCreated(event, requestCollection, collectionLabel, title) {
+  const message = event.data?.data();
+  if (!message || typeof message.requestId !== "string" || typeof message.senderUid !== "string") return;
+  const requestSnap = await db.collection(requestCollection).doc(message.requestId).get();
+  if (!requestSnap.exists) return;
+  const request = requestSnap.data();
+  if (request.status !== "accepted" || !Array.isArray(request.participantUids)
+      || !request.participantUids.includes(message.senderUid)) return;
+  const recipientUid = request.participantUids.find(uid => uid !== message.senderUid);
+  if (!recipientUid) return;
+  await createPrivateNotification({
+    eventId: event.id,
+    recipientUid,
+    type: `${collectionLabel}_message`,
+    title,
+    body: "Vous avez reçu un nouveau message dans une conversation DealHunter.",
+    relatedId: message.requestId
+  });
+}
+
+exports.notifyOnServiceMatchRequestCreated = onDocumentCreated("serviceMatchRequests/{requestId}", (event) =>
+  notifyOnTypedRequestCreated(event, "service", "Nouvelle demande de service", "serviceTitle"));
+exports.notifyOnServiceMatchRequestDecision = onDocumentUpdated("serviceMatchRequests/{requestId}", (event) =>
+  notifyOnTypedRequestDecision(event, "service", "Réponse à votre demande de service"));
+exports.notifyOnServiceMatchMessageCreated = onDocumentCreated("serviceMatchMessages/{messageId}", (event) =>
+  notifyOnTypedMessageCreated(event, "serviceMatchRequests", "service", "Nouveau message de service"));
+
+exports.notifyOnWorkMatchRequestCreated = onDocumentCreated("workMatchRequests/{requestId}", (event) =>
+  notifyOnTypedRequestCreated(event, "work", "Nouvelle mise en relation professionnelle", "openingTitle"));
+exports.notifyOnWorkMatchRequestDecision = onDocumentUpdated("workMatchRequests/{requestId}", (event) =>
+  notifyOnTypedRequestDecision(event, "work", "Réponse à votre demande professionnelle"));
+exports.notifyOnWorkMatchMessageCreated = onDocumentCreated("workMatchMessages/{messageId}", (event) =>
+  notifyOnTypedMessageCreated(event, "workMatchRequests", "work", "Nouveau message professionnel"));
+
 exports.notifyOnMatchMessageCreated = onDocumentCreated("matchMessages/{messageId}", async (event) => {
   const message = event.data?.data();
   if (!message || typeof message.requestId !== "string" || typeof message.senderUid !== "string") return;
