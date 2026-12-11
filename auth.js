@@ -572,14 +572,19 @@ if (!ready) {
       if(match.status!=="accepted"||!(match.participantUids||[]).includes(user.uid))throw new Error("Une mise en relation acceptée est nécessaire.");
       const totalAmount=Math.round(quantity*unitPrice*100)/100;
       const isSeller=user.uid===match.sellerUid;
-      await addDoc(collection(db,"deals"),{
-        requestId:d.requestId,sellerUid:match.sellerUid,buyerUid:match.buyerUid,
-        participantUids:[match.sellerUid,match.buyerUid],proposerUid:user.uid,
-        accepterUid:isSeller?match.buyerUid:match.sellerUid,
-        product:String(match.product||"Produit").slice(0,160),quantity,unitPrice,
-        totalAmount,commissionRate:5,commissionAmount:Math.round(totalAmount*0.05*100)/100,
-        status:"proposed",sellerConfirmed:false,buyerConfirmed:false,
-        createdAt:serverTimestamp(),updatedAt:serverTimestamp()
+      const dealRef=doc(db,"deals",d.requestId+"_"+user.uid);
+      await runTransaction(db,async transaction=>{
+        const existing=await transaction.get(dealRef);
+        if(existing.exists())throw new Error("Tu as déjà envoyé une proposition pour cette mise en relation.");
+        transaction.set(dealRef,{
+          requestId:d.requestId,sellerUid:match.sellerUid,buyerUid:match.buyerUid,
+          participantUids:[match.sellerUid,match.buyerUid],proposerUid:user.uid,
+          accepterUid:isSeller?match.buyerUid:match.sellerUid,
+          product:String(match.product||"Produit").slice(0,160),quantity,unitPrice,
+          totalAmount,commissionRate:5,commissionAmount:Math.round(totalAmount*0.05*100)/100,
+          status:"proposed",sellerConfirmed:false,buyerConfirmed:false,
+          createdAt:serverTimestamp(),updatedAt:serverTimestamp()
+        });
       });
       await loadMatchRequests(user);
       status.textContent="Proposition envoyée. Elle devra être acceptée par l’autre entreprise.";
