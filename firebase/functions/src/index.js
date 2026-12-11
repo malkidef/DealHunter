@@ -2,8 +2,8 @@ const { onDocumentWritten, onDocumentCreated, onDocumentUpdated } = require("fir
 const { initializeApp } = require("firebase-admin/app");
 const { getFirestore, FieldValue } = require("firebase-admin/firestore");
 const crypto = require("node:crypto");
-const matching = require("../../../functions/matching/src/main.js");
-const { adaptPublicOffer, adaptPublicNeed } = require("../../../functions/matching/src/firestore-adapter.js");
+const matching = require("./lib/product-matching.js");
+const { adaptPublicOffer, adaptPublicNeed } = require("./lib/firestore-adapter.js");
 
 initializeApp();
 const db = getFirestore();
