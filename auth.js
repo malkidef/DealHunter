@@ -128,7 +128,7 @@ if (!ready) {
     // Les documents partagés sont récupérés à partir des demandes auxquelles
     // le compte participe. Seuls ses propres messages et ses propres coordonnées
     // sont inclus afin de limiter les données de tiers dans l'archive.
-    const readAcceptedConversation = async (request, requestCollection, messageCollection, contactCollection = null) => {
+    const readAcceptedConversation = async (request, messageCollection, contactCollection = null) => {
       if (request.status !== "accepted") return null;
       const [messageRows, contact] = await Promise.all([
         readAll([messageCollection], where("requestId", "==", request.id)),
@@ -143,9 +143,9 @@ if (!ready) {
       };
     };
     const [productConversations, serviceConversations, workConversations] = await Promise.all([
-      Promise.all(matchRequests.map(request => readAcceptedConversation(request, "matchRequests", "matchMessages", "matchContacts"))),
-      Promise.all(serviceMatchRequests.map(request => readAcceptedConversation(request, "serviceMatchRequests", "serviceMatchMessages"))),
-      Promise.all(workMatchRequests.map(request => readAcceptedConversation(request, "workMatchRequests", "workMatchMessages")))
+      Promise.all(matchRequests.map(request => readAcceptedConversation(request, "matchMessages", "matchContacts"))),
+      Promise.all(serviceMatchRequests.map(request => readAcceptedConversation(request, "serviceMatchMessages"))),
+      Promise.all(workMatchRequests.map(request => readAcceptedConversation(request, "workMatchMessages")))
     ]);
 
     const payload = {
