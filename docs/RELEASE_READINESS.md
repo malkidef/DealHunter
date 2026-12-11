@@ -392,3 +392,25 @@ Le HEAD `0aadb38c025ed6d2e0cd082c9a1e92e7082c9478` a été contrôlé après cor
 - Ticket de suivi créé : [Issue #35 — aligner le modèle Stripe sur les transactions actuelles](https://github.com/malkidef/DealHunter/issues/35). Le code Stripe attend des champs et statuts différents du modèle `deals` actuellement créé par `auth.js`.
 
 **Périmètre inchangé :** PR #34 reste en brouillon et non fusionnée. Aucune modification de `main`, aucun déploiement, aucun paiement, aucune modification de facturation. Le code Stripe et les déclencheurs historiques ne doivent pas être déployés en bloc.
+
+
+## Raccordement du matching au catalogue Firebase — 11 décembre 2026
+
+La revue du parcours réel a mis en évidence que l'interface publie les annonces dans `publicOffers` et `publicNeeds`, alors que les déclencheurs de matching surveillaient les anciennes collections `seller_listings` et `buyer_requests`. Les documents de suggestion produits par l'ancien traitement n'avaient en outre pas les champs `participantUids`, `sellerUid` et `buyerUid` attendus par l'interface et les règles de lecture privée.
+
+Corrections préparées sur la branche d'audit :
+- déclencheurs Firestore reliés à `publicOffers/{listingId}` et `publicNeeds/{requestId}` ;
+- adaptation des champs publics réels vers le modèle du moteur (propriétaire, produit, budget, unité, devise et localisation) ;
+- suggestions écrites avec les deux UID participants, les noms d'entreprise, le produit et le score de compatibilité ;
+- tests couvrant l'adaptation des annonces publiques, les candidats produits et les champs facultatifs de localisation/raison sociale.
+
+## Paquet de fonctions Firebase autonome — 11 décembre 2026
+
+La configuration `firebase.json` fixe `firebase/functions` comme racine du paquet Cloud Functions. Les imports de code placés hors de cette racine ne sont pas sûrs pour le déploiement. Le moteur produit et l'adaptateur Firestore ont donc été inclus sous `firebase/functions/src/lib/`. L'entrypoint et le batch de matching utilisent désormais ces modules internes au paquet.
+
+Validation CI :
+- [Tests DealHunter — 48690596133](https://github.com/malkidef/DealHunter/actions/runs/48690596133) : succès ; 27 tests Python et 75 tests JavaScript, 0 échec.
+- [Tests des règles Firestore — 48690596017](https://github.com/malkidef/DealHunter/actions/runs/48690596017) : en cours lors de la rédaction de cette note.
+- Les suites Firestore du commit précédent `c85fa2e` avaient réussi ; attendre néanmoins le résultat du HEAD final avant de déclarer la validation globale terminée.
+
+Ces contrôles automatisés ne constituent pas une recette multi-comptes sur un projet Firebase réel. Aucun déploiement de fonctions ni de règles n'a été exécuté ; `main` reste inchangée, Stripe reste non exporté et aucune facturation n'a été modifiée.
