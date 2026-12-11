@@ -74,6 +74,72 @@ if (!ready) {
     password: document.getElementById("authPassword").value
   });
 
+  const exportAccountPreviewButton = document.getElementById("exportAccountPreview");
+  const downloadAccountPreview = async user => {
+    const [profile, sellerOffers, buyerNeeds, publicOffers, publicNeeds, notifications] = await Promise.all([
+      getDoc(doc(db, "users", user.uid)),
+      getDocs(collection(db, "users", user.uid, "sellerOffers")),
+      getDocs(collection(db, "users", user.uid, "buyerNeeds")),
+      getDocs(query(collection(db, "publicOffers"), where("ownerUid", "==", user.uid))),
+      getDocs(query(collection(db, "publicNeeds"), where("ownerUid", "==", user.uid))),
+      getDocs(query(collection(db, "notifications"), where("recipientUid", "==", user.uid), limit(500)))
+    ]);
+    const serialize = snapshot => snapshot.docs.map(item => ({ id: item.id, ...item.data() }));
+    const payload = {
+      exportType: "dealhunter-account-preview",
+      schemaVersion: 1,
+      completeness: "partial",
+      generatedAt: new Date().toISOString(),
+      account: { uid: user.uid, email: user.email || null, displayName: user.displayName || null, emailVerified: user.emailVerified },
+      data: {
+        profile: profile.exists() ? profile.data() : null,
+        privateSellerOffers: serialize(sellerOffers),
+        privateBuyerNeeds: serialize(buyerNeeds),
+        ownedPublicOffers: serialize(publicOffers),
+        ownedPublicNeeds: serialize(publicNeeds),
+        receivedNotifications: serialize(notifications)
+      },
+      exclusions: [
+        "Demandes de mise en relation et leurs documents partagés",
+        "Messages et coordonnées échangés",
+        "Transactions, avis, signalements et vérifications",
+        "Données conservées par Firebase, GitHub, les sauvegardes ou d'autres prestataires",
+        "Données éventuellement présentes uniquement dans le stockage local du navigateur",
+        "Notifications au-delà des 500 plus récentes"
+      ],
+      notice: "Cet aperçu facilite l'accès à certaines données mais ne constitue pas un export RGPD complet."
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = "dealhunter-export-partiel-" + new Date().toISOString().slice(0, 10) + ".json";
+    document.body.append(anchor);
+    anchor.click();
+    anchor.remove();
+    URL.revokeObjectURL(url);
+  };
+  if (exportAccountPreviewButton) {
+    exportAccountPreviewButton.addEventListener("click", async () => {
+      const user = auth.currentUser;
+      if (!user) {
+        status.textContent = "Connecte-toi pour exporter l’aperçu de tes données.";
+        return;
+      }
+      exportAccountPreviewButton.disabled = true;
+      status.textContent = "Préparation de l’aperçu de tes données…";
+      try {
+        await downloadAccountPreview(user);
+        status.textContent = "Aperçu JSON téléchargé. Attention : cet export est explicitement partiel.";
+      } catch (error) {
+        console.error("Export partiel DealHunter impossible :", error);
+        status.textContent = "Export impossible pour le moment. Réessaie plus tard.";
+      } finally {
+        exportAccountPreviewButton.disabled = false;
+      }
+    });
+  }
+
   const loadNotifications = async user => {
     const snapshot = await getDocs(query(collection(db, "notifications"), where("recipientUid", "==", user.uid), limit(50)));
     const notifications = snapshot.docs.map(item => ({ id: item.id, ...item.data() }))
@@ -1137,6 +1203,7 @@ if (!ready) {
     if (accountStatus) accountStatus.textContent = user
       ? "Utilisateur connecté : " + (user.email || user.displayName || "compte utilisateur")
       : "Aucun utilisateur connecté.";
+    if (exportAccountPreviewButton) exportAccountPreviewButton.disabled = !user;
     if (user) {
       const label = document.createElement("span");
       label.className = "auth-user";
