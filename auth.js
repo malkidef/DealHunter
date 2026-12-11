@@ -105,7 +105,7 @@ if (!ready) {
         "Transactions, avis, signalements et vérifications",
         "Données conservées par Firebase, GitHub, les sauvegardes ou d'autres prestataires",
         "Données éventuellement présentes uniquement dans le stockage local du navigateur",
-        "Notifications au-delà des 500 plus récentes"
+        "Autres notifications éventuelles au-delà des 500 documents récupérés"
       ],
       notice: "Cet aperçu facilite l'accès à certaines données mais ne constitue pas un export RGPD complet."
     };
@@ -117,7 +117,7 @@ if (!ready) {
     document.body.append(anchor);
     anchor.click();
     anchor.remove();
-    URL.revokeObjectURL(url);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
   if (exportAccountPreviewButton) {
     exportAccountPreviewButton.addEventListener("click", async () => {
