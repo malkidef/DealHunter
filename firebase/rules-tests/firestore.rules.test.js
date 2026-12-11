@@ -517,24 +517,24 @@ describe("Règles Firestore DealHunter — schéma actuellement utilisé", () =>
       totalAmount:25,commissionRate:5,commissionAmount:1.25,status:"proposed",
       sellerConfirmed:false,buyerConfirmed:false,createdAt:new Date(),updatedAt:new Date()
     };
-    await assertSucceeds(setDoc(doc(alice,"deals","deal-1"),proposal));
-    await assertFails(setDoc(doc(alice,"deals","deal-1"),proposal));
+    await assertSucceeds(setDoc(doc(alice,"deals","deal-match_alice"),proposal));
+    await assertFails(setDoc(doc(alice,"deals","deal-match_alice"),proposal));
     await assertFails(setDoc(doc(alice,"deals","deal-duplicate"),proposal));
     await assertFails(setDoc(doc(alice,"deals","reversed-roles"),{
       ...proposal,sellerUid:"bob",buyerUid:"alice",proposerUid:"alice",accepterUid:"bob"
     }));
-    await assertSucceeds(getDoc(doc(bob,"deals","deal-1")));
-    await assertFails(getDoc(doc(outsider,"deals","deal-1")));
+    await assertSucceeds(getDoc(doc(bob,"deals","deal-match_alice")));
+    await assertFails(getDoc(doc(outsider,"deals","deal-match_alice")));
     await assertFails(setDoc(doc(alice,"deals","fake"),{...proposal,commissionRate:99}));
     await assertFails(setDoc(doc(alice,"deals","extra"),{...proposal,privateEmail:"a@example.test"}));
-    await assertFails(updateDoc(doc(alice,"deals","deal-1"),{status:"agreed",agreedAt:new Date(),updatedAt:new Date()}));
-    await assertSucceeds(updateDoc(doc(bob,"deals","deal-1"),{status:"agreed",agreedAt:new Date(),updatedAt:new Date()}));
-    await assertSucceeds(updateDoc(doc(alice,"deals","deal-1"),{sellerConfirmed:true,sellerConfirmedAt:new Date(),status:"agreed",updatedAt:new Date()}));
-    await assertFails(updateDoc(doc(alice,"deals","deal-1"),{sellerConfirmed:true,sellerConfirmedAt:new Date(),status:"completed",updatedAt:new Date()}));
-    await assertSucceeds(updateDoc(doc(bob,"deals","deal-1"),{buyerConfirmed:true,buyerConfirmedAt:new Date(),status:"completed",updatedAt:new Date()}));
-    await assertFails(updateDoc(doc(bob,"deals","deal-1"),{totalAmount:1}));
-    await assertFails(updateDoc(doc(outsider,"deals","deal-1"),{status:"completed",updatedAt:new Date()}));
-    await assertFails(deleteDoc(doc(alice,"deals","deal-1")));
+    await assertFails(updateDoc(doc(alice,"deals","deal-match_alice"),{status:"agreed",agreedAt:new Date(),updatedAt:new Date()}));
+    await assertSucceeds(updateDoc(doc(bob,"deals","deal-match_alice"),{status:"agreed",agreedAt:new Date(),updatedAt:new Date()}));
+    await assertSucceeds(updateDoc(doc(alice,"deals","deal-match_alice"),{sellerConfirmed:true,sellerConfirmedAt:new Date(),status:"agreed",updatedAt:new Date()}));
+    await assertFails(updateDoc(doc(alice,"deals","deal-match_alice"),{sellerConfirmed:true,sellerConfirmedAt:new Date(),status:"completed",updatedAt:new Date()}));
+    await assertSucceeds(updateDoc(doc(bob,"deals","deal-match_alice"),{buyerConfirmed:true,buyerConfirmedAt:new Date(),status:"completed",updatedAt:new Date()}));
+    await assertFails(updateDoc(doc(bob,"deals","deal-match_alice"),{totalAmount:1}));
+    await assertFails(updateDoc(doc(outsider,"deals","deal-match_alice"),{status:"completed",updatedAt:new Date()}));
+    await assertFails(deleteDoc(doc(alice,"deals","deal-match_alice")));
   });
 
 
