@@ -70,8 +70,12 @@
 
 - [ ] Vérifier que l'aperçu JSON est téléchargeable uniquement par un compte connecté.
 - [ ] Vérifier que l'aperçu contient uniquement les données appartenant au compte demandeur.
+- [ ] Vérifier que l’export pagine au-delà de 200 documents sans doublons ni omission.
+- [ ] Vérifier les demandes de mise en relation et ventes accessibles uniquement aux participants.
+- [ ] Vérifier que seuls les messages écrits par le compte et ses propres coordonnées sont inclus.
+- [ ] Vérifier les avis donnés/reçus, vérifications, signalements déposés et notifications.
 - [ ] Vérifier que le manifeste indique clairement les catégories exclues et les limites.
-- [ ] Ne pas considérer cet aperçu comme un export RGPD exhaustif.
+- [ ] Ne pas considérer cet export élargi comme un export RGPD exhaustif.
 - [ ] Tester séparément les demandes d'accès, rectification et effacement avec une procédure validée.
 - [ ] Ne pas tester de suppression globale tant que le traitement des documents partagés, des transactions et des sauvegardes n'est pas validé.
 
