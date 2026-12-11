@@ -131,6 +131,9 @@ describe("Règles Firestore DealHunter — schéma actuellement utilisé", () =>
     const outsider = verifiedContext("charlie").firestore();
     await assertFails(getDoc(doc(outsider, "matchContacts", "accepted-product_alice")));
     await assertFails(getDocs(query(collection(bob, "notifications"), where("recipientUid", "==", "alice"))));
+    await assertSucceeds(updateDoc(doc(alice, "notifications", "alice-notification"), { readAt: new Date() }));
+    await assertFails(updateDoc(doc(bob, "notifications", "alice-notification"), { readAt: new Date() }));
+    await assertFails(updateDoc(doc(alice, "notifications", "bob-notification"), { readAt: new Date() }));
 
     const firstPage = await assertSucceeds(getDocs(query(collection(alice, "publicOffers"), where("ownerUid", "==", "alice"), limit(1))));
     assert.equal(firstPage.size, 1);
@@ -516,6 +519,7 @@ describe("Règles Firestore DealHunter — schéma actuellement utilisé", () =>
     };
     await assertSucceeds(setDoc(doc(alice,"deals","deal-1"),proposal));
     await assertFails(setDoc(doc(alice,"deals","deal-1"),proposal));
+    await assertFails(setDoc(doc(alice,"deals","deal-duplicate"),proposal));
     await assertFails(setDoc(doc(alice,"deals","reversed-roles"),{
       ...proposal,sellerUid:"bob",buyerUid:"alice",proposerUid:"alice",accepterUid:"bob"
     }));
