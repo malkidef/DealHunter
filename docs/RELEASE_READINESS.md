@@ -362,3 +362,10 @@ Un test émulateur a été ajouté pour les frontières de lecture et la paginat
 L'export élargi JSON est présent dans l'interface de la branche d'audit et couvert par les contrôles automatisés de règles ; il reste à tester manuellement sur deux comptes fictifs. Il est explicitement non exhaustif. La suppression de compte reste une conception documentée, pas une fonction livrée.
 
 **Décision inchangée :** ne pas fusionner ni ouvrir publiquement sur la seule base de la CI. Conserver Firebase Spark ; ne pas déployer les Cloud Functions en bloc ; ne pas activer Stripe ni modifier la facturation. La recette multi-comptes, la revue des sources et des licences, les traitements RGPD et les validations juridiques restent nécessaires.
+
+
+## Contrôle complémentaire des rôles de transaction — 11 décembre 2026
+
+La revue du parcours commercial a identifié un cas à verrouiller : lors de la création d'une proposition, les deux UID pouvaient être les participants corrects tout en inversant les rôles vendeur/acheteur par rapport à la mise en relation acceptée. Les règles Firestore ont été renforcées pour exiger que `sellerUid` et `buyerUid` de la vente correspondent exactement aux rôles de la demande acceptée. Un test négatif couvre désormais l'inversion des rôles.
+
+Les deux copies des règles (`firestore.rules` et `firebase/firestore.rules`) ont été resynchronisées. La nouvelle version doit encore obtenir un passage complet du workflow Firestore dans GitHub Actions avant que cette correction soit considérée comme validée. Aucun déploiement des règles n'a été effectué.
