@@ -307,3 +307,34 @@ Cette revue statique porte sur le code de la branche d'audit. Elle ne constitue 
 ### Rectification de revue — export du module Stripe (11 décembre 2026)
 
 La lecture complète de `firebase/functions/src/index.js` confirme que le point d'entrée fait `Object.assign(exports, require("./payments.js"))`. La formulation antérieure indiquant que `payments.js` n'était pas importé était erronée et est remplacée ci-dessus. En conséquence, un déploiement du point d'entrée enregistrerait aussi les fonctions Stripe exportées par ce module. Cela renforce la consigne : ne pas déployer le paquet de fonctions en bloc. L'écart entre le schéma Stripe et le modèle de vente actuel demeure à résoudre. Aucun déploiement n'a été exécuté.
+
+## Mise à jour de la branche d'audit — 11 décembre 2026
+
+### Contrôles automatisés de la branche
+
+- Branche contrôlée : `audit/actualisation-etat-2026-12-11`.
+- Dernier commit contrôlé : `859e41314e047ff2ab8450682f17763c66a2dacf`.
+- Workflow « Tests DealHunter » : succès (exécution 48684866056).
+- Workflow « Tests des règles Firestore » : succès (exécution 48684866077).
+- Pull request #34 : ouverte en brouillon, non fusionnée. Ces contrôles valident le commit de la branche, pas une mise en production.
+
+### Corrections et ajouts conservés sur la branche
+
+- Séparation des flux TED de publication canonique et de revue des signaux d'achat ; les signaux de revue restent explicitement non vérifiés.
+- Inventaire technique initial des données personnelles et limites documentées de l'aperçu d'export JSON.
+- Audit du chargement des fonctions Stripe : le point d'entrée exporte également le module de paiement via `Object.assign(exports, require("./payments.js"))`. Un déploiement global des fonctions pourrait donc exposer des fonctions de paiement, même si aucun parcours de paiement n'est activé dans l'interface.
+- Incompatibilité de schéma toujours bloquante entre le module Stripe (modèle société / montants en centimes) et les documents `deals` actuels (UID / montants en unités monétaires). Aucun déploiement Stripe n'est autorisé par cette revue.
+- Les déclencheurs historiques visant `seller_listings` et `buyer_requests` ne doivent pas être déployés tels quels pour le catalogue actuel.
+
+### Limites restant ouvertes
+
+- L'aperçu JSON du compte n'inclut pas les documents partagés, les messages, les coordonnées, les transactions, les avis, les signalements, les vérifications, les données du navigateur, les sauvegardes ni l'ensemble des notifications au-delà de sa limite. Il n'est pas une réponse complète à une demande d'accès RGPD.
+- La suppression de compte n'est pas implémentée. Elle exige une procédure serveur contrôlée, réauthentification, traitement des sous-collections, anonymisation des documents partagés, conservation limitée des preuves et reprise idempotente.
+- Les règles et tests du dépôt ne prouvent pas à eux seuls que la configuration Firebase actuellement déployée est identique à la branche.
+- Les tests automatisés ne remplacent pas un test de bout en bout avec deux comptes fictifs sur un environnement de préproduction.
+- Les sources externes, licences, statuts de disponibilité et données d'entreprise restent à vérifier avant toute présentation comme offres confirmées.
+
+### Périmètre de sécurité de cette mise à jour
+
+Cette branche n'a pas été fusionnée. Aucun déploiement Firebase, aucune modification de facturation, aucun changement de données réelles et aucune activation de paiement n'ont été effectués. Conserver le plan Spark ; ne pas lancer de déploiement global des Cloud Functions.
+
