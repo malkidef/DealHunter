@@ -72,21 +72,21 @@ Les règles Firestore du dépôt déclarent les collections suivantes. Les champ
 
 - [x] Première cartographie des collections déclarées dans les règles Firestore du dépôt.
 - [x] Repérage des données Auth et du stockage navigateur mentionnés dans le README/code.
-- [ ] Inventaire confirmé sur le projet Firebase réel et dans les fonctions Admin SDK.
-- [ ] Export complet, paginé et testé.
-- [x] Aperçu JSON partiel dans l'interface : profil, sous-collections privées vendeur/acheteur, annonces publiques possédées et jusqu'à 500 notifications. L'interface et le fichier exporté indiquent explicitement les exclusions ; cet aperçu ne clôt pas la demande d'export RGPD complet.
+- [ ] Inventaire confirmé sur le projet Firebase réel et dans toutes les fonctions Admin SDK.
+- [x] Export élargi versionné et paginé préparé dans l'interface : profil, sous-collections privées, annonces produits/services, profils professionnels, demandes de mise en relation, transactions, suggestions, avis, vérifications, signalements déposés et notifications. Pour les conversations acceptées, seuls les messages écrits par le compte et ses propres coordonnées partagées sont inclus.
+- [ ] Tests émulateur complets et recette multi-comptes de l'export élargi sur le HEAD final.
 - [x] Conception de suppression/anonymisation documentée dans [ACCOUNT_DELETION_DESIGN.md](ACCOUNT_DELETION_DESIGN.md) ; implémentation, validation juridique et tests restent à faire.
 - [ ] Politique de conservation et informations légales validées.
 - [ ] Déploiement et test réel après autorisation explicite.
 
-**Conclusion :** cette cartographie prépare l'implémentation, mais le cycle RGPD reste ouvert. Aucune suppression de données réelles ni modification du projet Firebase n'a été effectuée.
+**Conclusion :** l'export est élargi mais non exhaustif. Les messages des autres participants, leurs coordonnées, les données navigateur, journaux, sauvegardes et prestataires externes restent exclus. Aucune suppression de données réelles ni modification du projet Firebase n'a été effectuée.
 
 
-## 7. Aperçu d'export ajouté sur la branche d'audit
+## 7. Export élargi ajouté sur la branche d'audit
 
-Un bouton « Exporter un aperçu de mes données » a été ajouté à l'espace compte. Il est disponible uniquement lorsqu'un utilisateur est connecté. Il télécharge localement un JSON contenant le profil, les sous-collections privées vendeur/acheteur, les annonces publiques dont le compte est propriétaire et jusqu'à 500 notifications reçues. La requête est limitée au UID de la session et aux champs d'appartenance correspondants.
+Le bouton « Exporter mes données (export élargi) » est disponible uniquement lorsqu'un utilisateur est connecté. Il télécharge localement un JSON versionné avec pagination par lots de 200 documents. Le périmètre couvre le profil, les sous-collections privées vendeur/acheteur, les annonces produits/services et profils professionnels possédés, les demandes de mise en relation auxquelles le compte participe, les transactions, suggestions, avis donnés/reçus, demandes de vérification, signalements déposés et notifications reçues.
 
-Le bouton et le manifeste JSON précisent que cet aperçu est **partiel**. Les demandes, messages, coordonnées, transactions, avis, signalements, vérifications, données navigateur, sauvegardes et autres prestataires sont exclus. Cette première tranche ne doit pas être présentée comme une réponse complète à une demande d'accès RGPD.
+Pour les conversations acceptées, l'export contient uniquement les messages écrits par le compte et les coordonnées que celui-ci a lui-même partagées. Les messages des autres participants, les coordonnées de l'autre participant, les données navigateur, journaux, sauvegardes, prestataires et données hors inventaire restent exclus. Les requêtes Firestore exactes doivent réussir les tests de règles et la recette multi-comptes ; une demande d'accès peut nécessiter une revue humaine pour protéger les droits de tiers.
 
 
 La conception de fermeture de compte est détaillée dans [docs/ACCOUNT_DELETION_DESIGN.md](ACCOUNT_DELETION_DESIGN.md). Elle n'active aucune suppression et impose une exécution serveur idempotente, une revue des données partagées et le maintien du plan Firebase autorisé.
