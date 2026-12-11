@@ -127,7 +127,9 @@ describe("Règles Firestore DealHunter — schéma actuellement utilisé", () =>
     await assertSucceeds(getDocs(query(collection(alice, "serviceMatchMessages"), where("requestId", "==", "accepted-service"))));
     await assertSucceeds(getDocs(query(collection(alice, "workMatchMessages"), where("requestId", "==", "accepted-work"))));
     await assertSucceeds(getDoc(doc(alice, "matchContacts", "accepted-product_alice")));
-    await assertFails(getDoc(doc(bob, "matchContacts", "accepted-product_alice")));
+    await assertSucceeds(getDoc(doc(bob, "matchContacts", "accepted-product_alice")));
+    const outsider = verifiedContext("charlie").firestore();
+    await assertFails(getDoc(doc(outsider, "matchContacts", "accepted-product_alice")));
     await assertFails(getDocs(query(collection(bob, "notifications"), where("recipientUid", "==", "alice"))));
 
     const firstPage = await assertSucceeds(getDocs(query(collection(alice, "publicOffers"), where("ownerUid", "==", "alice"), limit(1))));
