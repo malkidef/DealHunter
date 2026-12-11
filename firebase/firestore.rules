@@ -211,6 +211,8 @@ service cloud.firestore {
         && request.resource.data.participantUids.hasAll([request.resource.data.sellerUid,request.resource.data.buyerUid])
         && request.auth.uid in request.resource.data.participantUids
         && request.resource.data.proposerUid == request.auth.uid
+        // L'identifiant impose une proposition unique par demande et par proposant.
+        && dealId == request.resource.data.requestId + "_" + request.auth.uid
         && request.resource.data.accepterUid in request.resource.data.participantUids
         && request.resource.data.accepterUid != request.auth.uid
         && request.resource.data.product is string
