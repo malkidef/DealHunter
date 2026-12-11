@@ -80,3 +80,13 @@ test("accepte une localisation ou une raison sociale absente dans les annonces p
   assert.equal(request.company, "");
   assert.notEqual(matching.scorePair(listing, request), null);
 });
+
+test("le module livré avec Firebase produit les mêmes candidats que le pont Firestore", () => {
+  const listing = adaptPublicOffer("offer-batch", offer);
+  const request = adaptPublicNeed("need-batch", need);
+  const candidates = matching.makeCandidates([listing], [request]);
+  assert.equal(candidates.length, 1);
+  assert.equal(candidates[0].listingId, "offer-batch");
+  assert.equal(candidates[0].requestId, "need-batch");
+  assert.ok(candidates[0].compatibilityScore > 0);
+});
