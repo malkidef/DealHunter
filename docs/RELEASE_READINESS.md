@@ -379,3 +379,16 @@ La création de proposition côté client utilise maintenant un identifiant dét
 - Les propositions de transaction doivent désormais utiliser l'identifiant déterministe `{requestId}_{proposerUid}`. Une seconde création sous un autre identifiant pour la même demande et le même proposant est refusée par les règles, même si le client contourne l'interface.
 - Les règles de notification autorisent déjà uniquement le destinataire à modifier `readAt`. Les tests couvrent maintenant explicitement la réussite du destinataire et le refus d'un autre compte, y compris lorsqu'il tente de modifier une notification dont il est lui-même destinataire mais qui appartient à un autre document.
 - Les deux copies des règles Firestore ont été synchronisées. Les nouveaux tests doivent encore réussir dans l'émulateur CI ; aucune règle n'a été déployée sur Firebase réel.
+
+
+## Résultats CI après correction — 11 décembre 2026
+
+Le HEAD `0aadb38c025ed6d2e0cd082c9a1e92e7082c9478` a été contrôlé après correction du test de transaction qui utilisait un identifiant incompatible avec la règle déterministe.
+
+- Workflow « Tests des règles Firestore » : **succès**, exécution [48689371319](https://github.com/malkidef/DealHunter/actions/runs/48689371319). L'émulateur Firestore rapporte **23 tests réussis**.
+- Workflow « Tests DealHunter » : **succès**, exécution [48689371311](https://github.com/malkidef/DealHunter/actions/runs/48689371311). Les journaux confirment **27 tests Python** et **73 tests JavaScript** réussis, sans échec.
+- Total constaté sur ces deux workflows : **123 tests automatisés réussis**, sans échec. Ce total additionne les suites des deux workflows ; il ne constitue pas un test de bout en bout sur Firebase réel.
+- La correction de test a conservé la règle de sécurité ; elle n'a pas affaibli les autorisations Firestore.
+- Ticket de suivi créé : [Issue #35 — aligner le modèle Stripe sur les transactions actuelles](https://github.com/malkidef/DealHunter/issues/35). Le code Stripe attend des champs et statuts différents du modèle `deals` actuellement créé par `auth.js`.
+
+**Périmètre inchangé :** PR #34 reste en brouillon et non fusionnée. Aucune modification de `main`, aucun déploiement, aucun paiement, aucune modification de facturation. Le code Stripe et les déclencheurs historiques ne doivent pas être déployés en bloc.
