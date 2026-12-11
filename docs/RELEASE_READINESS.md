@@ -1,6 +1,6 @@
 # État de préparation au lancement — DealHunter
 
-Dernière revue : 24 novembre 2026. Branche principale : `main`.
+Dernière revue : 11 décembre 2026. Branche de revue : `audit/actualisation-etat-2026-12-11` ; branche principale de référence : `main`.
 
 ## Vérifications GitHub du 24 novembre 2026
 
@@ -211,3 +211,206 @@ Le budget initial visé est de 0 €. Ne pas activer de Cloud Functions, Stripe,
 ### Extension des notifications aux services et à l'emploi
 
 Le worker périodique couvre désormais aussi `serviceMatchRequests` et `workMatchRequests` : création d'une demande, acceptation ou refus. Il traite également les messages de `serviceMatchMessages` et `workMatchMessages`, en vérifiant que la demande associée est acceptée et que l'expéditeur appartient aux participants. Les notifications restent privées, dédupliquées par identifiant déterministe et créées côté serveur via Admin SDK. La validation CI de syntaxe et les tests existants doivent être vérifiés sur le commit qui porte cette extension ; un essai fonctionnel avec deux comptes reste requis.
+
+
+## Audit technique de reprise — 11 décembre 2026
+
+Cet addendum distingue les éléments confirmés par l'historique GitHub consulté le 11 décembre 2026 des contrôles qui restent à exécuter. Il ne vaut pas validation de production.
+
+### Éléments confirmés dans GitHub
+
+- Dépôt contrôlé : `malkidef/DealHunter`, branche par défaut `main`. L'intégration GitHub connectée dispose des permissions `admin`, `maintain`, `push` et `pull`.
+- Derniers commits consultés sur `main` : mise à jour quotidienne BODACC le 10 décembre 2026 à 21:21 UTC, TED à 21:13 UTC, BOAMP à 20:59 UTC, SAM.gov à 01:57 UTC et GSA à 01:23 UTC.
+- Exécutions GitHub Actions consultées : matching périodique réussi (run 48660720923), publication GitHub Pages réussie (run 48650487243), collecte BODACC réussie (run 48650447870), collecte TED réussie (run 48648908939), collecte BOAMP réussie (run 48646262166), worker de notifications périodiques réussi (run 48587561262), matching périodique réussi (run 48483484509) et collecte SAM.gov réussie (run 48452574277).
+- Ces résultats confirment l'exécution des workflows concernés, pas l'exactitude métier de chaque annonce, la livraison visible de chaque notification ni le bon fonctionnement de tous les parcours utilisateurs.
+- Le dépôt présente 21 issues ouvertes au moment de la consultation. Les sujets les plus directement liés aux critères de lancement comprennent : tests de bout en bout, vérification des comptes et des entreprises, sécurité Firestore, notifications, cycle de vie RGPD, transactions, qualité et qualification des sources, et surveillance des automatisations.
+- Le dépôt contient des tests Python, des tests JavaScript, des tests de règles Firestore via émulateur et des workflows CI. Le statut le plus récent de ces deux workflows de tests n'a pas été établi lors de cet audit ; ne pas assimiler les succès de collecte/matching/Pages à une validation CI complète.
+
+### Bloqueurs et contrôles prioritaires
+
+1. **Tests CI sur le HEAD actuel** : relever les dernières exécutions de `Tests DealHunter` et `Tests des règles Firestore`, vérifier les SHA testés et corriger toute régression.
+2. **Firebase réel** : confirmer dans le projet `dealhunter-3747b` l'état Authentication, les fournisseurs de connexion, les domaines autorisés, les règles et index déployés, les quotas et l'état du compte de service. Aucun accès direct à la console Firebase n'est fourni par le connecteur GitHub utilisé pour cet audit.
+3. **Parcours multi-comptes** : tester avec deux comptes distincts l'inscription, vérification e-mail, publication, édition, retrait, matching, demande de contact, acceptation/refus, messagerie, notifications, proposition, acceptation, confirmation et annulation.
+4. **Notifications** : le workflow périodique a réussi, mais contrôler ses journaux/résumés, les documents Firestore créés, l'idempotence, les destinataires et la visibilité sur deux comptes. La planification GitHub n'est pas du temps réel garanti.
+5. **Matching** : vérifier les volumes, les doublons, les statuts, les correspondances visibles pour le bon acheteur et vendeur, les limites de scan et la qualité des scores. Ne pas conclure à partir du seul statut vert du workflow.
+6. **Sources** : vérifier la fraîcheur, les doublons, les erreurs, les liens sources, les dates et les licences/conditions de réutilisation. GSA reste une piste d'enchère non vérifiée ; BODACC reste un signal de cession distinct d'un stock ; les données importées ne sont pas des offres de vendeurs confirmées.
+7. **Données personnelles et sécurité** : terminer le cycle export/rectification/effacement, définir les durées de conservation, le contact responsable, la procédure d'incident, la modération, les recours et la revue indépendante des règles.
+8. **Transactions et paiement** : conserver Stripe et les paiements désactivés. Le code historique `firebase/functions/src/payments.js` ne doit pas être déployé avant réconciliation du schéma avec les documents `deals`, tests complets et validation juridique/comptable.
+9. **Ouverture commerciale** : définir les conditions d'utilisation, la politique de confidentialité, les mentions légales, le rôle exact de DealHunter dans la transaction, la facturation/TVA et les règles pays par pays.
+
+### Périmètre de cet audit
+
+- Aucune donnée Firestore n'a été lue, modifiée ou supprimée.
+- Aucun secret, clé privée ou contenu de compte de service n'a été consulté.
+- Aucun workflow de déploiement Firebase, aucune fonction Cloud, aucun paiement et aucune modification de facturation n'ont été déclenchés.
+- Cet addendum est préparé sur une branche d'audit séparée : `audit/actualisation-etat-2026-12-11`. La branche `main` et le site public ne sont pas modifiés par cet addendum.
+- Cet audit ne remplace ni une recette réelle, ni un audit de sécurité indépendant, ni une validation juridique.
+
+
+## Mise à jour de l'audit — 11 décembre 2026 (branche de travail)
+
+### Contrôles observés
+- Le workflow « Tests DealHunter » a réussi sur le commit `9ded3fe7d6c3f351f7cce1288ec6f85430414149`, qui contient les changements fonctionnels TED et leur test.
+- Le workflow « Tests des règles Firestore » a réussi sur le même commit (exécution 48683737719).
+- Les commits ultérieurs de cette branche portent sur la concurrence des workflows TED et la documentation ; le commit de cartographie RGPD est documentaire. Les tests doivent néanmoins être relancés sur le HEAD final avant fusion.
+- La PR de travail est [#34](https://github.com/malkidef/DealHunter/pull/34), maintenue en brouillon.
+
+### Corrections de constats historiques
+- La lecture actuelle de `firebase/firestore.rules` montre que `hasVerifiedEmail()` exige `request.auth.token.email_verified == true` et que les écritures des catalogues et parcours commerciaux concernés sont conditionnées à cette vérification.
+- Le test émulateur des règles Firestore inclut des scénarios de vérification d'adresse e-mail. L'ancien constat de novembre disant que cette protection n'existait pas est donc dépassé pour les règles présentes sur cette branche. Il reste à vérifier que ces règles exactes sont déployées dans le projet Firebase réel.
+- Le centre de notifications et la collection `notifications` sont désormais présents dans le code/règles observés ; les notifications visibles et leur réception réelle doivent encore être testées avec des comptes de préproduction.
+
+### Protection des données — état précis
+- `docs/PRIVACY_OPERATIONS.md` décrit la procédure de conception et ses décisions humaines encore requises.
+- `docs/RGPD_DATA_INVENTORY.md` fournit une première cartographie des collections Firestore déclarées dans les règles, des sous-collections privées, des documents partagés, de Firebase Authentication et du stockage navigateur.
+- Le code ne fournit pas encore un parcours complet d'export RGPD et de suppression de compte. Les règles interdisent actuellement la suppression du document racine `users/{uid}`; les sous-collections et documents partagés nécessitent un traitement explicite.
+- L'inventaire doit être comparé au projet Firebase réel et aux fonctions Admin SDK avant de concevoir une suppression exhaustive. Les transactions, messages, avis, signalements et traces nécessaires à des obligations légales ou litiges ne doivent pas être effacés sans politique validée.
+
+### Périmètre inchangé
+- Aucun déploiement, aucune écriture Firestore réelle, aucun secret consulté, aucun changement de facturation ou de plan Firebase.
+- Aucun paiement activé ; les fonctions Stripe et les déclencheurs historiques ne sont pas autorisés au déploiement.
+- La branche `main` et le site public ne sont pas modifiés par cette revue.
+
+**Décision :** les tests automatisés sont encourageants et les constats de sécurité e-mail ont été actualisés. DealHunter reste en préproduction : l'export/effacement RGPD, la validation des données réelles, les tests multi-comptes, les droits des sources et le cadre juridique restent des bloqueurs avant ouverture publique.
+
+
+## Revue d'architecture complémentaire — cycle de compte, fonctions et paiements (11 décembre 2026)
+
+Cette revue statique porte sur le code de la branche d'audit. Elle ne constitue pas un test de déploiement ni une inspection des données du projet Firebase réel.
+
+### Constats vérifiés dans le dépôt
+
+- **Compte / RGPD** : `auth.js` expose la connexion, la création, la réinitialisation du mot de passe, la vérification d'adresse et la déconnexion. Aucun parcours d'export ni de suppression de compte n'est raccordé à l'interface. La règle `users/{uid}` interdit la suppression du document parent ; les sous-collections ne sont pas supprimées automatiquement avec ce parent.
+- **Notifications** : le code client charge `notifications` et écoute les événements de notification. Des déclencheurs et un batch de notification existent. Cela prouve la présence de code, pas la réception effective ni la bonne livraison de chaque événement en production.
+- **Matching** : `firebase/functions/src/index.js` contient encore des déclencheurs historiques sur `seller_listings` et `buyer_requests`. Le batch planifié actuel travaille sur `publicOffers` et `publicNeeds`. Ne pas déployer toutes les fonctions du dossier sans isoler et valider les déclencheurs historiques.
+- **Paiement** : `firebase/functions/package.json` déclare `src/index.js` comme point d'entrée. Le point d'entrée `src/index.js` importe effectivement `src/payments.js` via `Object.assign(exports, require("./payments.js"))` : les fonctions Stripe sont donc exportées et seraient incluses dans un déploiement de ce point d'entrée. En outre, le module Stripe attend `companies/{companyId}` et des champs tels que `sellerCompanyId` / `amountTotalCents`, alors que l'interface et les règles Firestore actuelles utilisent un modèle de vente fondé sur les UID et `totalAmount`. Une harmonisation de schéma est indispensable avant tout essai de paiement.
+- **Vérification e-mail** : le code client et les règles Firestore appliquent déjà une vérification d'adresse pour les actions commerciales couvertes. Le parcours de bout en bout avec deux comptes réels reste à effectuer.
+
+### Décisions de sécurité
+
+1. Ne pas déployer les Cloud Functions en bloc : séparer les fonctions actives des déclencheurs historiques.
+2. Ne pas activer ni connecter Stripe : aucun changement de facturation ou de plan Firebase n'est autorisé par cette revue.
+3. Ne pas ajouter un bouton de suppression qui effacerait seulement le profil : cela laisserait des annonces, messages, transactions et références partagées.
+4. Construire l'export et la suppression à partir d'une liste blanche explicite de collections/champs, avec pagination, réauthentification, idempotence et traitement des documents partagés.
+5. Conserver les données de transactions, litiges et signalements uniquement selon une politique de conservation validée ; ne pas les supprimer aveuglément.
+
+### Prochaine tranche de développement
+
+- Export élargi JSON versionné et paginé préparé sur la branche d'audit ; les requêtes de lecture et les frontières d'accès sont couvertes par un test émulateur ajouté, dont la dernière exécution CI doit être vérifiée.
+- Conception du workflow de suppression avec étapes, reprise après échec et neutralisation des données publiques documentée dans `docs/ACCOUNT_DELETION_DESIGN.md` ; aucune suppression destructive n'est implémentée.
+- Effectuer la recette de l'export et de la suppression avec deux comptes fictifs, puis faire valider les documents partagés et la conservation.
+- Réconcilier le schéma des ventes avant de toucher au paiement.
+
+**État :** export élargi non exhaustif préparé sur la branche ; aucun export juridiquement exhaustif, effacement automatisé, déploiement de fonction ni paiement n'est déclaré livré.
+
+
+### Rectification de revue — export du module Stripe (11 décembre 2026)
+
+La lecture complète de `firebase/functions/src/index.js` confirme que le point d'entrée fait `Object.assign(exports, require("./payments.js"))`. La formulation antérieure indiquant que `payments.js` n'était pas importé était erronée et est remplacée ci-dessus. En conséquence, un déploiement du point d'entrée enregistrerait aussi les fonctions Stripe exportées par ce module. Cela renforce la consigne : ne pas déployer le paquet de fonctions en bloc. L'écart entre le schéma Stripe et le modèle de vente actuel demeure à résoudre. Aucun déploiement n'a été exécuté.
+
+## Mise à jour de la branche d'audit — 11 décembre 2026
+
+### Contrôles automatisés de la branche
+
+- Branche contrôlée : `audit/actualisation-etat-2026-12-11`.
+- Dernier commit contrôlé : `859e41314e047ff2ab8450682f17763c66a2dacf`.
+- Workflow « Tests DealHunter » : succès (exécution 48684866056).
+- Workflow « Tests des règles Firestore » : succès (exécution 48684866077).
+- Pull request #34 : ouverte en brouillon, non fusionnée. Ces contrôles valident le commit de la branche, pas une mise en production.
+
+### Corrections et ajouts conservés sur la branche
+
+- Séparation des flux TED de publication canonique et de revue des signaux d'achat ; les signaux de revue restent explicitement non vérifiés.
+- Inventaire technique initial des données personnelles, export élargi paginé et conception de suppression documentés sur la branche.
+- Audit du chargement des fonctions Stripe : le point d'entrée exporte également le module de paiement via `Object.assign(exports, require("./payments.js"))`. Un déploiement global des fonctions pourrait donc exposer des fonctions de paiement, même si aucun parcours de paiement n'est activé dans l'interface.
+- Incompatibilité de schéma toujours bloquante entre le module Stripe (modèle société / montants en centimes) et les documents `deals` actuels (UID / montants en unités monétaires). Aucun déploiement Stripe n'est autorisé par cette revue.
+- Les déclencheurs historiques visant `seller_listings` et `buyer_requests` ne doivent pas être déployés tels quels pour le catalogue actuel.
+
+### Limites restant ouvertes
+
+- L'export élargi inclut les demandes, ventes, avis, vérifications, signalements déposés et notifications accessibles ; il ne comprend que les messages écrits par le compte et ses propres coordonnées partagées. Les messages et coordonnées des autres participants, les données navigateur, journaux, sauvegardes et prestataires externes restent exclus. Il n'est pas une réponse complète à une demande d'accès RGPD.
+- La suppression de compte n'est pas implémentée. Elle exige une procédure serveur contrôlée, réauthentification, traitement des sous-collections, anonymisation des documents partagés, conservation limitée des preuves et reprise idempotente.
+- Les règles et tests du dépôt ne prouvent pas à eux seuls que la configuration Firebase actuellement déployée est identique à la branche.
+- Les tests automatisés ne remplacent pas un test de bout en bout avec deux comptes fictifs sur un environnement de préproduction.
+- Les sources externes, licences, statuts de disponibilité et données d'entreprise restent à vérifier avant toute présentation comme offres confirmées.
+
+### Périmètre de sécurité de cette mise à jour
+
+Cette branche n'a pas été fusionnée. Aucun déploiement Firebase, aucune modification de facturation, aucun changement de données réelles et aucune activation de paiement n'ont été effectués. Conserver le plan Spark ; ne pas lancer de déploiement global des Cloud Functions.
+
+
+
+### Export élargi des données — branche d'audit
+
+Une deuxième version du bouton d'export a été préparée sur la branche isolée. Elle utilise des lectures paginées (200 documents par page) et étend le périmètre Firestore aux annonces produits/services, profils professionnels, demandes de mise en relation, transactions, suggestions, avis, demandes de vérification, signalements déposés et notifications. Pour les conversations acceptées, elle ne prend que les messages écrits par le compte et les coordonnées que celui-ci a lui-même partagées.
+
+Ce travail n'est pas encore déclaré validé en production : les requêtes exactes doivent réussir les tests de règles Firestore et la recette sur deux comptes. Les messages des autres participants, leurs coordonnées, les journaux, les sauvegardes, les données navigateur et les prestataires externes restent exclus. L'export est donc élargi mais non exhaustif, et ne constitue pas à lui seul une attestation de conformité RGPD.
+
+Un test émulateur a été ajouté pour les frontières de lecture et la pagination de plusieurs collections. Attendre la conclusion CI sur le HEAD final avant toute fusion.
+
+
+## Vérification finale CI — 11 décembre 2026
+
+- HEAD contrôlé : `df16684a55751f977a1e620a768612b70c130a0f`.
+- Workflow « Tests DealHunter » : **succès**, exécution [48686130125](https://github.com/malkidef/DealHunter/actions/runs/48686130125). Les étapes Python, matching, contrôle des fonctions Firebase et vérification JavaScript ont toutes réussi.
+- Workflow « Tests des règles Firestore » : **succès**, exécution [48686130134](https://github.com/malkidef/DealHunter/actions/runs/48686130134). Les étapes de parité entre `firestore.rules` et `firebase/firestore.rules`, d'installation et de tests dans l'émulateur ont réussi.
+- PR [#34](https://github.com/malkidef/DealHunter/pull/34) : ouverte, en brouillon, non fusionnée.
+- La CI verte confirme le résultat des tests automatisés sur ce commit. Elle ne confirme pas le fonctionnement du projet Firebase réel, la livraison des notifications, les tests multi-comptes en préproduction, ni la conformité juridique.
+
+### État de livraison à ne pas surinterpréter
+
+L'export élargi JSON est présent dans l'interface de la branche d'audit et couvert par les contrôles automatisés de règles ; il reste à tester manuellement sur deux comptes fictifs. Il est explicitement non exhaustif. La suppression de compte reste une conception documentée, pas une fonction livrée.
+
+**Décision inchangée :** ne pas fusionner ni ouvrir publiquement sur la seule base de la CI. Conserver Firebase Spark ; ne pas déployer les Cloud Functions en bloc ; ne pas activer Stripe ni modifier la facturation. La recette multi-comptes, la revue des sources et des licences, les traitements RGPD et les validations juridiques restent nécessaires.
+
+
+## Contrôle complémentaire des rôles de transaction — 11 décembre 2026
+
+La revue du parcours commercial a identifié un cas à verrouiller : lors de la création d'une proposition, les deux UID pouvaient être les participants corrects tout en inversant les rôles vendeur/acheteur par rapport à la mise en relation acceptée. Les règles Firestore ont été renforcées pour exiger que `sellerUid` et `buyerUid` de la vente correspondent exactement aux rôles de la demande acceptée. Un test négatif couvre désormais l'inversion des rôles.
+
+Les deux copies des règles (`firestore.rules` et `firebase/firestore.rules`) ont été resynchronisées. La nouvelle version doit encore obtenir un passage complet du workflow Firestore dans GitHub Actions avant que cette correction soit considérée comme validée. Aucun déploiement des règles n'a été effectué.
+
+
+La création de proposition côté client utilise maintenant un identifiant déterministe par mise en relation et proposant, avec une transaction Firestore qui vérifie l'absence du document avant création. Cela évite de créer une seconde proposition identique lors d'une nouvelle tentative après une réponse réseau incertaine. Le parcours doit encore être validé en recette réelle à deux comptes.
+
+
+## Renforcement supplémentaire des règles Firestore — 11 décembre 2026
+
+- Les propositions de transaction doivent désormais utiliser l'identifiant déterministe `{requestId}_{proposerUid}`. Une seconde création sous un autre identifiant pour la même demande et le même proposant est refusée par les règles, même si le client contourne l'interface.
+- Les règles de notification autorisent déjà uniquement le destinataire à modifier `readAt`. Les tests couvrent maintenant explicitement la réussite du destinataire et le refus d'un autre compte, y compris lorsqu'il tente de modifier une notification dont il est lui-même destinataire mais qui appartient à un autre document.
+- Les deux copies des règles Firestore ont été synchronisées. Les nouveaux tests doivent encore réussir dans l'émulateur CI ; aucune règle n'a été déployée sur Firebase réel.
+
+
+## Résultats CI après correction — 11 décembre 2026
+
+Le HEAD `0aadb38c025ed6d2e0cd082c9a1e92e7082c9478` a été contrôlé après correction du test de transaction qui utilisait un identifiant incompatible avec la règle déterministe.
+
+- Workflow « Tests des règles Firestore » : **succès**, exécution [48689371319](https://github.com/malkidef/DealHunter/actions/runs/48689371319). L'émulateur Firestore rapporte **23 tests réussis**.
+- Workflow « Tests DealHunter » : **succès**, exécution [48689371311](https://github.com/malkidef/DealHunter/actions/runs/48689371311). Les journaux confirment **27 tests Python** et **73 tests JavaScript** réussis, sans échec.
+- Total constaté sur ces deux workflows : **123 tests automatisés réussis**, sans échec. Ce total additionne les suites des deux workflows ; il ne constitue pas un test de bout en bout sur Firebase réel.
+- La correction de test a conservé la règle de sécurité ; elle n'a pas affaibli les autorisations Firestore.
+- Ticket de suivi créé : [Issue #35 — aligner le modèle Stripe sur les transactions actuelles](https://github.com/malkidef/DealHunter/issues/35). Le code Stripe attend des champs et statuts différents du modèle `deals` actuellement créé par `auth.js`.
+
+**Périmètre inchangé :** PR #34 reste en brouillon et non fusionnée. Aucune modification de `main`, aucun déploiement, aucun paiement, aucune modification de facturation. Le code Stripe et les déclencheurs historiques ne doivent pas être déployés en bloc.
+
+
+## Raccordement du matching au catalogue Firebase — 11 décembre 2026
+
+La revue du parcours réel a mis en évidence que l'interface publie les annonces dans `publicOffers` et `publicNeeds`, alors que les déclencheurs de matching surveillaient les anciennes collections `seller_listings` et `buyer_requests`. Les documents de suggestion produits par l'ancien traitement n'avaient en outre pas les champs `participantUids`, `sellerUid` et `buyerUid` attendus par l'interface et les règles de lecture privée.
+
+Corrections préparées sur la branche d'audit :
+- déclencheurs Firestore reliés à `publicOffers/{listingId}` et `publicNeeds/{requestId}` ;
+- adaptation des champs publics réels vers le modèle du moteur (propriétaire, produit, budget, unité, devise et localisation) ;
+- suggestions écrites avec les deux UID participants, les noms d'entreprise, le produit et le score de compatibilité ;
+- tests couvrant l'adaptation des annonces publiques, les candidats produits et les champs facultatifs de localisation/raison sociale.
+
+## Paquet de fonctions Firebase autonome — 11 décembre 2026
+
+La configuration `firebase.json` fixe `firebase/functions` comme racine du paquet Cloud Functions. Les imports de code placés hors de cette racine ne sont pas sûrs pour le déploiement. Le moteur produit et l'adaptateur Firestore ont donc été inclus sous `firebase/functions/src/lib/`. L'entrypoint et le batch de matching utilisent désormais ces modules internes au paquet.
+
+Validation CI :
+- [Tests DealHunter — 48690596133](https://github.com/malkidef/DealHunter/actions/runs/48690596133) : succès ; 27 tests Python et 75 tests JavaScript, 0 échec.
+- [Tests des règles Firestore — 48690596017](https://github.com/malkidef/DealHunter/actions/runs/48690596017) : en cours lors de la rédaction de cette note.
+- Les suites Firestore du commit précédent `c85fa2e` avaient réussi ; attendre néanmoins le résultat du HEAD final avant de déclarer la validation globale terminée.
+
+Ces contrôles automatisés ne constituent pas une recette multi-comptes sur un projet Firebase réel. Aucun déploiement de fonctions ni de règles n'a été exécuté ; `main` reste inchangée, Stripe reste non exporté et aucune facturation n'a été modifiée.

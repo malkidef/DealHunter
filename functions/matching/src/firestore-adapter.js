@@ -38,14 +38,14 @@ function adaptPublicOffer(id, data) {
   return {
     $id: requiredString(id, "id"),
     companyId: requiredString(data.ownerUid, "ownerUid"),
-    company: requiredString(data.company, "company"),
+    company: typeof data.company === "string" ? data.company.trim() : "",
     productName: requiredString(data.product, "product"),
     category: requiredString(data.category, "category"),
     quantity: positiveNumber(data.quantity, "quantity"),
     unit: typeof data.unit === "string" && data.unit.trim() ? data.unit.trim() : "unit",
     unitPrice: positiveNumber(data.unitPrice, "unitPrice"),
     currency: validateCurrency(data.currency || "EUR"),
-    city: requiredString(data.location, "location"),
+    city: typeof data.location === "string" ? data.location.trim() : "",
     countryCode: validateCountry(data.countryCode || "FR"),
     status: "active",
     availableUntil: data.availableUntil || null
@@ -59,14 +59,14 @@ function adaptPublicNeed(id, data) {
   return {
     $id: requiredString(id, "id"),
     companyId: requiredString(data.ownerUid, "ownerUid"),
-    company: requiredString(data.company, "company"),
+    company: typeof data.company === "string" ? data.company.trim() : "",
     productName: requiredString(data.product, "product"),
     category: requiredString(data.category, "category"),
     quantity: positiveNumber(data.quantity, "quantity"),
     unit: typeof data.unit === "string" && data.unit.trim() ? data.unit.trim() : "unit",
     maxUnitPrice: data.maxUnitBudget == null || data.maxUnitBudget === "" ? null : positiveNumber(data.maxUnitBudget, "maxUnitBudget"),
     currency: validateCurrency(data.currency || "EUR"),
-    city: requiredString(data.location, "location"),
+    city: typeof data.location === "string" ? data.location.trim() : "",
     countryCode: validateCountry(data.countryCode || "FR"),
     status: "open",
     neededBy: data.neededBy || null

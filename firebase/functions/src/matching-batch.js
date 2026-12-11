@@ -7,8 +7,8 @@
 const crypto = require("node:crypto");
 const { initializeApp, cert, getApps } = require("firebase-admin/app");
 const { getFirestore, FieldValue } = require("firebase-admin/firestore");
-const matching = require("../../../functions/matching/src/main.js");
-const { adaptPublicOffer, adaptPublicNeed } = require("../../../functions/matching/src/firestore-adapter.js");
+const matching = require("./lib/product-matching.js");
+const { adaptPublicOffer, adaptPublicNeed } = require("./lib/firestore-adapter.js");
 
 const MAX_DOCUMENTS = 5000;
 const MAX_PAIR_COMPARISONS = 250000;

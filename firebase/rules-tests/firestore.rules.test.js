@@ -16,7 +16,9 @@ import {
   addDoc,
   deleteDoc,
   query,
-  where
+  where,
+  limit,
+  startAfter
 } from "firebase/firestore";
 
 const projectId = process.env.GCLOUD_PROJECT || "demo-dealhunter";
@@ -70,6 +72,76 @@ describe("Règles Firestore DealHunter — schéma actuellement utilisé", () =>
     await assertSucceeds(getDocs(query(collection(alice, "matches"), where("participantUids", "array-contains", "alice"))));
     await assertSucceeds(getDocs(query(collection(bob, "matches"), where("participantUids", "array-contains", "bob"))));
     await assertFails(getDoc(doc(outsider, "matches", "seller-view")));
+  });
+
+  it("autorise les lectures paginées du périmètre d'export sans ouvrir les données aux tiers", async () => {
+    await testEnv.withSecurityRulesDisabled(async context => {
+      const db = context.firestore();
+      await setDoc(doc(db, "users", "alice"), { displayName: "Alice" });
+      await setDoc(doc(db, "users/alice/sellerOffers", "private-1"), { product: "Cartons" });
+      await setDoc(doc(db, "users/alice/buyerNeeds", "private-1"), { product: "Palettes" });
+      for (const [name, id] of [
+        ["publicOffers", "alice-offer"], ["publicNeeds", "alice-need"],
+        ["publicServiceOffers", "alice-service-offer"], ["publicServiceRequests", "alice-service-need"],
+        ["publicWorkerProfiles", "alice-worker"], ["publicWorkOpenings", "alice-opening"]
+      ]) await setDoc(doc(db, name, id), { ownerUid: "alice", status: "active" });
+      await setDoc(doc(db, "matchRequests", "accepted-product"), requestData("alice", "bob", "accepted"));
+      await setDoc(doc(db, "serviceMatchRequests", "accepted-service"), { participantUids: ["alice", "bob"], status: "accepted" });
+      await setDoc(doc(db, "workMatchRequests", "accepted-work"), { participantUids: ["alice", "bob"], status: "accepted" });
+      await setDoc(doc(db, "deals", "alice-deal"), { participantUids: ["alice", "bob"] });
+      await setDoc(doc(db, "matches", "alice-match"), { participantUids: ["alice", "bob"] });
+      await setDoc(doc(db, "matchMessages", "alice-message"), { requestId: "accepted-product", senderUid: "alice", text: "Bonjour" });
+      await setDoc(doc(db, "serviceMatchMessages", "alice-service-message"), { requestId: "accepted-service", senderUid: "alice", text: "Bonjour" });
+      await setDoc(doc(db, "workMatchMessages", "alice-work-message"), { requestId: "accepted-work", senderUid: "alice", text: "Bonjour" });
+      await setDoc(doc(db, "matchContacts", "accepted-product_alice"), {
+        requestId: "accepted-product", ownerUid: "alice", email: "alice@example.test",
+        phone: "0102030405", company: "Entreprise A", sharedAt: new Date()
+      });
+      await setDoc(doc(db, "dealReviews", "review-given"), { reviewerUid: "alice", subjectUid: "bob" });
+      await setDoc(doc(db, "dealReviews", "review-received"), { reviewerUid: "bob", subjectUid: "alice" });
+      await setDoc(doc(db, "verificationRequests", "alice-verification"), { ownerUid: "alice" });
+      await setDoc(doc(db, "trustReports", "alice-report"), { reporterUid: "alice" });
+      await setDoc(doc(db, "notifications", "alice-notification"), { recipientUid: "alice" });
+      await setDoc(doc(db, "notifications", "bob-notification"), { recipientUid: "bob" });
+      await setDoc(doc(db, "publicOffers", "alice-offer-2"), { ownerUid: "alice", status: "active" });
+    });
+
+    const alice = verifiedContext("alice").firestore();
+    const bob = verifiedContext("bob").firestore();
+    const owned = (name, field = "ownerUid") =>
+      assertSucceeds(getDocs(query(collection(alice, name), where(field, "==", "alice"))));
+    const participants = name =>
+      assertSucceeds(getDocs(query(collection(alice, name), where("participantUids", "array-contains", "alice"))));
+
+    await assertSucceeds(getDoc(doc(alice, "users", "alice")));
+    await assertSucceeds(getDocs(collection(alice, "users/alice/sellerOffers")));
+    await assertSucceeds(getDocs(collection(alice, "users/alice/buyerNeeds")));
+    for (const name of ["publicOffers", "publicNeeds", "publicServiceOffers", "publicServiceRequests", "publicWorkerProfiles", "publicWorkOpenings"]) await owned(name);
+    for (const name of ["matchRequests", "serviceMatchRequests", "workMatchRequests", "deals", "matches"]) await participants(name);
+    await owned("dealReviews", "reviewerUid");
+    await owned("dealReviews", "subjectUid");
+    await owned("verificationRequests");
+    await owned("trustReports", "reporterUid");
+    await owned("notifications", "recipientUid");
+    await assertSucceeds(getDocs(query(collection(alice, "matchMessages"), where("requestId", "==", "accepted-product"))));
+    await assertSucceeds(getDocs(query(collection(alice, "serviceMatchMessages"), where("requestId", "==", "accepted-service"))));
+    await assertSucceeds(getDocs(query(collection(alice, "workMatchMessages"), where("requestId", "==", "accepted-work"))));
+    await assertSucceeds(getDoc(doc(alice, "matchContacts", "accepted-product_alice")));
+    await assertSucceeds(getDoc(doc(bob, "matchContacts", "accepted-product_alice")));
+    const outsider = verifiedContext("charlie").firestore();
+    await assertFails(getDoc(doc(outsider, "matchContacts", "accepted-product_alice")));
+    await assertFails(getDocs(query(collection(bob, "notifications"), where("recipientUid", "==", "alice"))));
+    await assertSucceeds(updateDoc(doc(alice, "notifications", "alice-notification"), { readAt: new Date() }));
+    await assertFails(updateDoc(doc(bob, "notifications", "alice-notification"), { readAt: new Date() }));
+    await assertFails(updateDoc(doc(alice, "notifications", "bob-notification"), { readAt: new Date() }));
+
+    const firstPage = await assertSucceeds(getDocs(query(collection(alice, "publicOffers"), where("ownerUid", "==", "alice"), limit(1))));
+    assert.equal(firstPage.size, 1);
+    const secondPage = await assertSucceeds(getDocs(query(
+      collection(alice, "publicOffers"), where("ownerUid", "==", "alice"),
+      limit(1), startAfter(firstPage.docs[0])
+    )));
+    assert.equal(secondPage.size, 1);
   });
 
   it("refuse l'accès anonyme aux profils et aux catalogues", async () => {
@@ -445,19 +517,24 @@ describe("Règles Firestore DealHunter — schéma actuellement utilisé", () =>
       totalAmount:25,commissionRate:5,commissionAmount:1.25,status:"proposed",
       sellerConfirmed:false,buyerConfirmed:false,createdAt:new Date(),updatedAt:new Date()
     };
-    await assertSucceeds(setDoc(doc(alice,"deals","deal-1"),proposal));
-    await assertSucceeds(getDoc(doc(bob,"deals","deal-1")));
-    await assertFails(getDoc(doc(outsider,"deals","deal-1")));
+    await assertSucceeds(setDoc(doc(alice,"deals","deal-match_alice"),proposal));
+    await assertFails(setDoc(doc(alice,"deals","deal-match_alice"),proposal));
+    await assertFails(setDoc(doc(alice,"deals","deal-duplicate"),proposal));
+    await assertFails(setDoc(doc(alice,"deals","reversed-roles"),{
+      ...proposal,sellerUid:"bob",buyerUid:"alice",proposerUid:"alice",accepterUid:"bob"
+    }));
+    await assertSucceeds(getDoc(doc(bob,"deals","deal-match_alice")));
+    await assertFails(getDoc(doc(outsider,"deals","deal-match_alice")));
     await assertFails(setDoc(doc(alice,"deals","fake"),{...proposal,commissionRate:99}));
     await assertFails(setDoc(doc(alice,"deals","extra"),{...proposal,privateEmail:"a@example.test"}));
-    await assertFails(updateDoc(doc(alice,"deals","deal-1"),{status:"agreed",agreedAt:new Date(),updatedAt:new Date()}));
-    await assertSucceeds(updateDoc(doc(bob,"deals","deal-1"),{status:"agreed",agreedAt:new Date(),updatedAt:new Date()}));
-    await assertSucceeds(updateDoc(doc(alice,"deals","deal-1"),{sellerConfirmed:true,sellerConfirmedAt:new Date(),status:"agreed",updatedAt:new Date()}));
-    await assertFails(updateDoc(doc(alice,"deals","deal-1"),{sellerConfirmed:true,sellerConfirmedAt:new Date(),status:"completed",updatedAt:new Date()}));
-    await assertSucceeds(updateDoc(doc(bob,"deals","deal-1"),{buyerConfirmed:true,buyerConfirmedAt:new Date(),status:"completed",updatedAt:new Date()}));
-    await assertFails(updateDoc(doc(bob,"deals","deal-1"),{totalAmount:1}));
-    await assertFails(updateDoc(doc(outsider,"deals","deal-1"),{status:"completed",updatedAt:new Date()}));
-    await assertFails(deleteDoc(doc(alice,"deals","deal-1")));
+    await assertFails(updateDoc(doc(alice,"deals","deal-match_alice"),{status:"agreed",agreedAt:new Date(),updatedAt:new Date()}));
+    await assertSucceeds(updateDoc(doc(bob,"deals","deal-match_alice"),{status:"agreed",agreedAt:new Date(),updatedAt:new Date()}));
+    await assertSucceeds(updateDoc(doc(alice,"deals","deal-match_alice"),{sellerConfirmed:true,sellerConfirmedAt:new Date(),status:"agreed",updatedAt:new Date()}));
+    await assertFails(updateDoc(doc(alice,"deals","deal-match_alice"),{sellerConfirmed:true,sellerConfirmedAt:new Date(),status:"completed",updatedAt:new Date()}));
+    await assertSucceeds(updateDoc(doc(bob,"deals","deal-match_alice"),{buyerConfirmed:true,buyerConfirmedAt:new Date(),status:"completed",updatedAt:new Date()}));
+    await assertFails(updateDoc(doc(bob,"deals","deal-match_alice"),{totalAmount:1}));
+    await assertFails(updateDoc(doc(outsider,"deals","deal-match_alice"),{status:"completed",updatedAt:new Date()}));
+    await assertFails(deleteDoc(doc(alice,"deals","deal-match_alice")));
   });
 
 
