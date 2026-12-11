@@ -272,3 +272,33 @@ Cet addendum distingue les éléments confirmés par l'historique GitHub consult
 - La branche `main` et le site public ne sont pas modifiés par cette revue.
 
 **Décision :** les tests automatisés sont encourageants et les constats de sécurité e-mail ont été actualisés. DealHunter reste en préproduction : l'export/effacement RGPD, la validation des données réelles, les tests multi-comptes, les droits des sources et le cadre juridique restent des bloqueurs avant ouverture publique.
+
+
+## Revue d'architecture complémentaire — cycle de compte, fonctions et paiements (11 décembre 2026)
+
+Cette revue statique porte sur le code de la branche d'audit. Elle ne constitue pas un test de déploiement ni une inspection des données du projet Firebase réel.
+
+### Constats vérifiés dans le dépôt
+
+- **Compte / RGPD** : `auth.js` expose la connexion, la création, la réinitialisation du mot de passe, la vérification d'adresse et la déconnexion. Aucun parcours d'export ni de suppression de compte n'est raccordé à l'interface. La règle `users/{uid}` interdit la suppression du document parent ; les sous-collections ne sont pas supprimées automatiquement avec ce parent.
+- **Notifications** : le code client charge `notifications` et écoute les événements de notification. Des déclencheurs et un batch de notification existent. Cela prouve la présence de code, pas la réception effective ni la bonne livraison de chaque événement en production.
+- **Matching** : `firebase/functions/src/index.js` contient encore des déclencheurs historiques sur `seller_listings` et `buyer_requests`. Le batch planifié actuel travaille sur `publicOffers` et `publicNeeds`. Ne pas déployer toutes les fonctions du dossier sans isoler et valider les déclencheurs historiques.
+- **Paiement** : `firebase/functions/package.json` déclare `src/index.js` comme point d'entrée. Le module `src/payments.js` contient des exports Stripe, mais le point d'entrée `src/index.js` ne l'importe pas dans l'état inspecté. Ces exports ne sont donc pas enregistrés par ce point d'entrée. En outre, le module Stripe attend `companies/{companyId}` et des champs tels que `sellerCompanyId` / `amountTotalCents`, alors que l'interface et les règles Firestore actuelles utilisent un modèle de vente fondé sur les UID et `totalAmount`. Une harmonisation de schéma est indispensable avant tout essai de paiement.
+- **Vérification e-mail** : le code client et les règles Firestore appliquent déjà une vérification d'adresse pour les actions commerciales couvertes. Le parcours de bout en bout avec deux comptes réels reste à effectuer.
+
+### Décisions de sécurité
+
+1. Ne pas déployer les Cloud Functions en bloc : séparer les fonctions actives des déclencheurs historiques.
+2. Ne pas activer ni connecter Stripe : aucun changement de facturation ou de plan Firebase n'est autorisé par cette revue.
+3. Ne pas ajouter un bouton de suppression qui effacerait seulement le profil : cela laisserait des annonces, messages, transactions et références partagées.
+4. Construire l'export et la suppression à partir d'une liste blanche explicite de collections/champs, avec pagination, réauthentification, idempotence et traitement des documents partagés.
+5. Conserver les données de transactions, litiges et signalements uniquement selon une politique de conservation validée ; ne pas les supprimer aveuglément.
+
+### Prochaine tranche de développement
+
+- Définir un contrat d'export JSON versionné et des tests unitaires avec données fictives.
+- Définir le workflow de demande de suppression avec étapes, reprise après échec et neutralisation des données publiques, sans effacement irréversible avant validation.
+- Ajouter les tests émulateur pour le propriétaire, un tiers et les documents partagés.
+- Réconcilier le schéma des ventes avant de toucher au paiement.
+
+**État :** constats documentés ; aucun export complet, effacement automatisé, déploiement de fonction ni paiement n'est déclaré livré.
