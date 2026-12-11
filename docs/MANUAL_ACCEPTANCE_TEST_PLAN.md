@@ -63,6 +63,8 @@
 
 - [ ] Vérifier les notifications reçues par leur seul destinataire.
 - [ ] Vérifier qu'un utilisateur ne peut pas marquer comme lue la notification d'un autre.
+- [ ] Vérifier que le destinataire peut marquer sa notification comme lue et qu'un tiers ne peut modifier ni lire celle-ci.
+- [ ] Tenter de créer deux propositions pour une même demande avec le même compte, y compris en changeant manuellement l'identifiant Firestore : la règle doit refuser le doublon.
 - [ ] Tester signalement, traitement par un modérateur habilité et traçabilité.
 - [ ] Vérifier que les rôles de modération ne peuvent pas être attribués depuis l'interface utilisateur.
 - [ ] Vérifier les refus d'accès, les erreurs réseau et la possibilité de réessayer sans créer de doublons.
