@@ -338,3 +338,12 @@ La lecture complète de `firebase/functions/src/index.js` confirme que le point 
 
 Cette branche n'a pas été fusionnée. Aucun déploiement Firebase, aucune modification de facturation, aucun changement de données réelles et aucune activation de paiement n'ont été effectués. Conserver le plan Spark ; ne pas lancer de déploiement global des Cloud Functions.
 
+
+
+### Export élargi des données — branche d'audit
+
+Une deuxième version du bouton d'export a été préparée sur la branche isolée. Elle utilise des lectures paginées (200 documents par page) et étend le périmètre Firestore aux annonces produits/services, profils professionnels, demandes de mise en relation, transactions, suggestions, avis, demandes de vérification, signalements déposés et notifications. Pour les conversations acceptées, elle ne prend que les messages écrits par le compte et les coordonnées que celui-ci a lui-même partagées.
+
+Ce travail n'est pas encore déclaré validé en production : les requêtes exactes doivent réussir les tests de règles Firestore et la recette sur deux comptes. Les messages des autres participants, leurs coordonnées, les journaux, les sauvegardes, les données navigateur et les prestataires externes restent exclus. L'export est donc élargi mais non exhaustif, et ne constitue pas à lui seul une attestation de conformité RGPD.
+
+Un test émulateur a été ajouté pour les frontières de lecture et la pagination de plusieurs collections. Attendre la conclusion CI sur le HEAD final avant toute fusion.
