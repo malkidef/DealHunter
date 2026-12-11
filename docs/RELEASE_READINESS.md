@@ -372,3 +372,10 @@ Les deux copies des règles (`firestore.rules` et `firebase/firestore.rules`) on
 
 
 La création de proposition côté client utilise maintenant un identifiant déterministe par mise en relation et proposant, avec une transaction Firestore qui vérifie l'absence du document avant création. Cela évite de créer une seconde proposition identique lors d'une nouvelle tentative après une réponse réseau incertaine. Le parcours doit encore être validé en recette réelle à deux comptes.
+
+
+## Renforcement supplémentaire des règles Firestore — 11 décembre 2026
+
+- Les propositions de transaction doivent désormais utiliser l'identifiant déterministe `{requestId}_{proposerUid}`. Une seconde création sous un autre identifiant pour la même demande et le même proposant est refusée par les règles, même si le client contourne l'interface.
+- Les règles de notification autorisent déjà uniquement le destinataire à modifier `readAt`. Les tests couvrent maintenant explicitement la réussite du destinataire et le refus d'un autre compte, y compris lorsqu'il tente de modifier une notification dont il est lui-même destinataire mais qui appartient à un autre document.
+- Les deux copies des règles Firestore ont été synchronisées. Les nouveaux tests doivent encore réussir dans l'émulateur CI ; aucune règle n'a été déployée sur Firebase réel.
