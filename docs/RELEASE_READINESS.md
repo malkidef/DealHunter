@@ -1,6 +1,6 @@
 # État de préparation au lancement — DealHunter
 
-Dernière revue : 24 novembre 2026. Branche principale : `main`.
+Dernière revue : 11 décembre 2026. Branche de revue : `audit/actualisation-etat-2026-12-11` ; branche principale de référence : `main`.
 
 ## Vérifications GitHub du 24 novembre 2026
 
@@ -347,3 +347,18 @@ Une deuxième version du bouton d'export a été préparée sur la branche isol�
 Ce travail n'est pas encore déclaré validé en production : les requêtes exactes doivent réussir les tests de règles Firestore et la recette sur deux comptes. Les messages des autres participants, leurs coordonnées, les journaux, les sauvegardes, les données navigateur et les prestataires externes restent exclus. L'export est donc élargi mais non exhaustif, et ne constitue pas à lui seul une attestation de conformité RGPD.
 
 Un test émulateur a été ajouté pour les frontières de lecture et la pagination de plusieurs collections. Attendre la conclusion CI sur le HEAD final avant toute fusion.
+
+
+## Vérification finale CI — 11 décembre 2026
+
+- HEAD contrôlé : `df16684a55751f977a1e620a768612b70c130a0f`.
+- Workflow « Tests DealHunter » : **succès**, exécution [48686130125](https://github.com/malkidef/DealHunter/actions/runs/48686130125). Les étapes Python, matching, contrôle des fonctions Firebase et vérification JavaScript ont toutes réussi.
+- Workflow « Tests des règles Firestore » : **succès**, exécution [48686130134](https://github.com/malkidef/DealHunter/actions/runs/48686130134). Les étapes de parité entre `firestore.rules` et `firebase/firestore.rules`, d'installation et de tests dans l'émulateur ont réussi.
+- PR [#34](https://github.com/malkidef/DealHunter/pull/34) : ouverte, en brouillon, non fusionnée.
+- La CI verte confirme le résultat des tests automatisés sur ce commit. Elle ne confirme pas le fonctionnement du projet Firebase réel, la livraison des notifications, les tests multi-comptes en préproduction, ni la conformité juridique.
+
+### État de livraison à ne pas surinterpréter
+
+L'export élargi JSON est présent dans l'interface de la branche d'audit et couvert par les contrôles automatisés de règles ; il reste à tester manuellement sur deux comptes fictifs. Il est explicitement non exhaustif. La suppression de compte reste une conception documentée, pas une fonction livrée.
+
+**Décision inchangée :** ne pas fusionner ni ouvrir publiquement sur la seule base de la CI. Conserver Firebase Spark ; ne pas déployer les Cloud Functions en bloc ; ne pas activer Stripe ni modifier la facturation. La recette multi-comptes, la revue des sources et des licences, les traitements RGPD et les validations juridiques restent nécessaires.
