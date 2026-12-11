@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from scripts.ted_procurement import normalize_notice, first_value, fetch_notices
+from scripts.ted_procurement import normalize_notice, first_value, fetch_notices, build_feed
 
 
 class TedNoticeTests(unittest.TestCase):
@@ -27,6 +27,17 @@ class TedNoticeTests(unittest.TestCase):
         self.assertEqual(row["review_status"], "pending")
         self.assertEqual(row["demand_status"], "unverified")
         self.assertIn("123456-2026", row["source_url"])
+
+    def test_builds_versioned_review_feed_contract(self):
+        notice = normalize_notice({"publication-number": "123456-2026", "notice-title": {"eng": "Equipment"}}, "2026-11-17T12:00:00+00:00")
+        feed = build_feed([notice], 12, 1, "PD>=20260101", "2026-11-17T12:00:00+00:00")
+        self.assertEqual(feed["schema_version"], 1)
+        self.assertEqual(feed["direction"], "buyer")
+        self.assertEqual(feed["review_status"], "pending")
+        self.assertEqual(feed["count"], 1)
+        self.assertEqual(feed["raw_count"], 1)
+        self.assertEqual(feed["notices"][0]["demand_status"], "unverified")
+        self.assertEqual(feed["total_matching_notices"], 12)
 
     def test_ignores_empty_notice(self):
         self.assertIsNone(normalize_notice({"other": "x"}, "now"))
