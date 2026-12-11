@@ -211,3 +211,37 @@ Le budget initial visé est de 0 €. Ne pas activer de Cloud Functions, Stripe,
 ### Extension des notifications aux services et à l'emploi
 
 Le worker périodique couvre désormais aussi `serviceMatchRequests` et `workMatchRequests` : création d'une demande, acceptation ou refus. Il traite également les messages de `serviceMatchMessages` et `workMatchMessages`, en vérifiant que la demande associée est acceptée et que l'expéditeur appartient aux participants. Les notifications restent privées, dédupliquées par identifiant déterministe et créées côté serveur via Admin SDK. La validation CI de syntaxe et les tests existants doivent être vérifiés sur le commit qui porte cette extension ; un essai fonctionnel avec deux comptes reste requis.
+
+
+## Audit technique de reprise — 11 décembre 2026
+
+Cet addendum distingue les éléments confirmés par l'historique GitHub consulté le 11 décembre 2026 des contrôles qui restent à exécuter. Il ne vaut pas validation de production.
+
+### Éléments confirmés dans GitHub
+
+- Dépôt contrôlé : `malkidef/DealHunter`, branche par défaut `main`. L'intégration GitHub connectée dispose des permissions `admin`, `maintain`, `push` et `pull`.
+- Derniers commits consultés sur `main` : mise à jour quotidienne BODACC le 10 décembre 2026 à 21:21 UTC, TED à 21:13 UTC, BOAMP à 20:59 UTC, SAM.gov à 01:57 UTC et GSA à 01:23 UTC.
+- Exécutions GitHub Actions consultées : matching périodique réussi (run 48660720923), publication GitHub Pages réussie (run 48650487243), collecte BODACC réussie (run 48650447870), collecte TED réussie (run 48648908939), collecte BOAMP réussie (run 48646262166), worker de notifications périodiques réussi (run 48587561262), matching périodique réussi (run 48483484509) et collecte SAM.gov réussie (run 48452574277).
+- Ces résultats confirment l'exécution des workflows concernés, pas l'exactitude métier de chaque annonce, la livraison visible de chaque notification ni le bon fonctionnement de tous les parcours utilisateurs.
+- Le dépôt présente 21 issues ouvertes au moment de la consultation. Les sujets les plus directement liés aux critères de lancement comprennent : tests de bout en bout, vérification des comptes et des entreprises, sécurité Firestore, notifications, cycle de vie RGPD, transactions, qualité et qualification des sources, et surveillance des automatisations.
+- Le dépôt contient des tests Python, des tests JavaScript, des tests de règles Firestore via émulateur et des workflows CI. Le statut le plus récent de ces deux workflows de tests n'a pas été établi lors de cet audit ; ne pas assimiler les succès de collecte/matching/Pages à une validation CI complète.
+
+### Bloqueurs et contrôles prioritaires
+
+1. **Tests CI sur le HEAD actuel** : relever les dernières exécutions de `Tests DealHunter` et `Tests des règles Firestore`, vérifier les SHA testés et corriger toute régression.
+2. **Firebase réel** : confirmer dans le projet `dealhunter-3747b` l'état Authentication, les fournisseurs de connexion, les domaines autorisés, les règles et index déployés, les quotas et l'état du compte de service. Aucun accès direct à la console Firebase n'est fourni par le connecteur GitHub utilisé pour cet audit.
+3. **Parcours multi-comptes** : tester avec deux comptes distincts l'inscription, vérification e-mail, publication, édition, retrait, matching, demande de contact, acceptation/refus, messagerie, notifications, proposition, acceptation, confirmation et annulation.
+4. **Notifications** : le workflow périodique a réussi, mais contrôler ses journaux/résumés, les documents Firestore créés, l'idempotence, les destinataires et la visibilité sur deux comptes. La planification GitHub n'est pas du temps réel garanti.
+5. **Matching** : vérifier les volumes, les doublons, les statuts, les correspondances visibles pour le bon acheteur et vendeur, les limites de scan et la qualité des scores. Ne pas conclure à partir du seul statut vert du workflow.
+6. **Sources** : vérifier la fraîcheur, les doublons, les erreurs, les liens sources, les dates et les licences/conditions de réutilisation. GSA reste une piste d'enchère non vérifiée ; BODACC reste un signal de cession distinct d'un stock ; les données importées ne sont pas des offres de vendeurs confirmées.
+7. **Données personnelles et sécurité** : terminer le cycle export/rectification/effacement, définir les durées de conservation, le contact responsable, la procédure d'incident, la modération, les recours et la revue indépendante des règles.
+8. **Transactions et paiement** : conserver Stripe et les paiements désactivés. Le code historique `firebase/functions/src/payments.js` ne doit pas être déployé avant réconciliation du schéma avec les documents `deals`, tests complets et validation juridique/comptable.
+9. **Ouverture commerciale** : définir les conditions d'utilisation, la politique de confidentialité, les mentions légales, le rôle exact de DealHunter dans la transaction, la facturation/TVA et les règles pays par pays.
+
+### Périmètre de cet audit
+
+- Aucune donnée Firestore n'a été lue, modifiée ou supprimée.
+- Aucun secret, clé privée ou contenu de compte de service n'a été consulté.
+- Aucun workflow de déploiement Firebase, aucune fonction Cloud, aucun paiement et aucune modification de facturation n'ont été déclenchés.
+- Cet addendum est préparé sur une branche d'audit séparée : `audit/actualisation-etat-2026-12-11`. La branche `main` et le site public ne sont pas modifiés par cet addendum.
+- Cet audit ne remplace ni une recette réelle, ni un audit de sécurité indépendant, ni une validation juridique.
