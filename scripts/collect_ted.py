@@ -82,6 +82,7 @@ def main():
             "verified": False
         })
     output = {
+        "schema_version": 1,
         "source": "TED — API officielle de recherche",
         "source_url": "https://docs.ted.europa.eu/api/latest/search.html",
         "license": "Réutilisation des avis publiés selon les conditions TED applicables",
