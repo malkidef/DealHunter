@@ -296,12 +296,12 @@ Cette revue statique porte sur le code de la branche d'audit. Elle ne constitue 
 
 ### Prochaine tranche de développement
 
-- Définir un contrat d'export JSON versionné et des tests unitaires avec données fictives.
-- Définir le workflow de demande de suppression avec étapes, reprise après échec et neutralisation des données publiques, sans effacement irréversible avant validation.
-- Ajouter les tests émulateur pour le propriétaire, un tiers et les documents partagés.
+- Export élargi JSON versionné et paginé préparé sur la branche d'audit ; les requêtes de lecture et les frontières d'accès sont couvertes par un test émulateur ajouté, dont la dernière exécution CI doit être vérifiée.
+- Conception du workflow de suppression avec étapes, reprise après échec et neutralisation des données publiques documentée dans `docs/ACCOUNT_DELETION_DESIGN.md` ; aucune suppression destructive n'est implémentée.
+- Effectuer la recette de l'export et de la suppression avec deux comptes fictifs, puis faire valider les documents partagés et la conservation.
 - Réconcilier le schéma des ventes avant de toucher au paiement.
 
-**État :** constats documentés ; aucun export complet, effacement automatisé, déploiement de fonction ni paiement n'est déclaré livré.
+**État :** export élargi non exhaustif préparé sur la branche ; aucun export juridiquement exhaustif, effacement automatisé, déploiement de fonction ni paiement n'est déclaré livré.
 
 
 ### Rectification de revue — export du module Stripe (11 décembre 2026)
@@ -321,14 +321,14 @@ La lecture complète de `firebase/functions/src/index.js` confirme que le point 
 ### Corrections et ajouts conservés sur la branche
 
 - Séparation des flux TED de publication canonique et de revue des signaux d'achat ; les signaux de revue restent explicitement non vérifiés.
-- Inventaire technique initial des données personnelles et limites documentées de l'aperçu d'export JSON.
+- Inventaire technique initial des données personnelles, export élargi paginé et conception de suppression documentés sur la branche.
 - Audit du chargement des fonctions Stripe : le point d'entrée exporte également le module de paiement via `Object.assign(exports, require("./payments.js"))`. Un déploiement global des fonctions pourrait donc exposer des fonctions de paiement, même si aucun parcours de paiement n'est activé dans l'interface.
 - Incompatibilité de schéma toujours bloquante entre le module Stripe (modèle société / montants en centimes) et les documents `deals` actuels (UID / montants en unités monétaires). Aucun déploiement Stripe n'est autorisé par cette revue.
 - Les déclencheurs historiques visant `seller_listings` et `buyer_requests` ne doivent pas être déployés tels quels pour le catalogue actuel.
 
 ### Limites restant ouvertes
 
-- L'aperçu JSON du compte n'inclut pas les documents partagés, les messages, les coordonnées, les transactions, les avis, les signalements, les vérifications, les données du navigateur, les sauvegardes ni l'ensemble des notifications au-delà de sa limite. Il n'est pas une réponse complète à une demande d'accès RGPD.
+- L'export élargi inclut les demandes, ventes, avis, vérifications, signalements déposés et notifications accessibles ; il ne comprend que les messages écrits par le compte et ses propres coordonnées partagées. Les messages et coordonnées des autres participants, les données navigateur, journaux, sauvegardes et prestataires externes restent exclus. Il n'est pas une réponse complète à une demande d'accès RGPD.
 - La suppression de compte n'est pas implémentée. Elle exige une procédure serveur contrôlée, réauthentification, traitement des sous-collections, anonymisation des documents partagés, conservation limitée des preuves et reprise idempotente.
 - Les règles et tests du dépôt ne prouvent pas à eux seuls que la configuration Firebase actuellement déployée est identique à la branche.
 - Les tests automatisés ne remplacent pas un test de bout en bout avec deux comptes fictifs sur un environnement de préproduction.
