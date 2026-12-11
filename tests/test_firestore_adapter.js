@@ -70,3 +70,13 @@ test("rejette les prix et codes de pays ou devise invalides", () => {
   assert.throws(() => adaptPublicOffer("bad-currency", { ...offer, currency: "EURO" }), /currency/);
   assert.throws(() => adaptPublicNeed("bad-country", { ...need, countryCode: "USA" }), /countryCode/);
 });
+
+test("accepte une localisation ou une raison sociale absente dans les annonces publiques", () => {
+  const listing = adaptPublicOffer("offer-no-location", { ...offer, company: "", location: "" });
+  const request = adaptPublicNeed("need-no-location", { ...need, company: "", location: "" });
+  assert.equal(listing.city, "");
+  assert.equal(request.city, "");
+  assert.equal(listing.company, "");
+  assert.equal(request.company, "");
+  assert.notEqual(matching.scorePair(listing, request), null);
+});
