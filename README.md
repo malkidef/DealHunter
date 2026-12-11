@@ -2,7 +2,7 @@
 
 DealHunter vise à rapprocher des entreprises qui disposent de stocks excédentaires et des acheteurs qui recherchent des produits, avec une commission envisagée uniquement après une vente réellement conclue.
 
-## État réel du dépôt — 24 novembre 2026
+## État réel du dépôt — 11 décembre 2026
 
 - `index.html` : interface responsive avec catalogues, formulaires de publication/édition, matching, demandes de mise en relation, conversations, propositions commerciales et actions de confiance.
 - **Firebase Authentication et Firestore** : le code client, les règles et les index sont présents. Les tests automatisés des règles réussissent dans CI, mais cela ne prouve pas que les règles/index sont déployés dans le projet Firebase réel.
@@ -11,7 +11,7 @@ DealHunter vise à rapprocher des entreprises qui disposent de stocks excédenta
 - **Matching produits planifié** : une exécution réelle du workflow `.github/workflows/matching-batch.yml` a réussi le 24 novembre 2026 à 14:35 UTC. Le secret `FIREBASE_SERVICE_ACCOUNT` était présent et l'accès Firebase Admin a fonctionné. Les volumes de suggestions et leur affichage côté utilisateurs restent à contrôler.
 - Certaines données de démonstration, le registre local des sources, les imports en attente et certains caches restent stockés dans le navigateur via `localStorage`.
 
-**Statut de lancement :** GitHub Pages et les tests CI sont opérationnels ; la mise en service Firebase, les tests de bout en bout avec deux comptes, les droits des sources, la revue légale et la procédure RGPD restent à valider. DealHunter ne doit pas encore être présenté comme prêt pour une ouverture publique.
+**Statut de lancement :** GitHub Pages et plusieurs workflows sont opérationnels. Une branche d'audit isolée prépare les corrections TED, l'inventaire RGPD et un export élargi des données. Les tests de règles, la recette de bout en bout avec deux comptes, la configuration Firebase réelle, les droits des sources et la revue légale restent à valider. DealHunter ne doit pas encore être présenté comme prêt pour une ouverture publique.
 
 ## Backend actuel : Firebase
 
