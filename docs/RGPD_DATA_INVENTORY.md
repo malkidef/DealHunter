@@ -75,7 +75,7 @@ Les règles Firestore du dépôt déclarent les collections suivantes. Les champ
 - [ ] Inventaire confirmé sur le projet Firebase réel et dans les fonctions Admin SDK.
 - [ ] Export complet, paginé et testé.
 - [x] Aperçu JSON partiel dans l'interface : profil, sous-collections privées vendeur/acheteur, annonces publiques possédées et jusqu'à 500 notifications. L'interface et le fichier exporté indiquent explicitement les exclusions ; cet aperçu ne clôt pas la demande d'export RGPD complet.
-- [ ] Suppression/anonymisation complète, idempotente et testée.
+- [x] Conception de suppression/anonymisation documentée dans [ACCOUNT_DELETION_DESIGN.md](ACCOUNT_DELETION_DESIGN.md) ; implémentation, validation juridique et tests restent à faire.
 - [ ] Politique de conservation et informations légales validées.
 - [ ] Déploiement et test réel après autorisation explicite.
 
@@ -87,3 +87,6 @@ Les règles Firestore du dépôt déclarent les collections suivantes. Les champ
 Un bouton « Exporter un aperçu de mes données » a été ajouté à l'espace compte. Il est disponible uniquement lorsqu'un utilisateur est connecté. Il télécharge localement un JSON contenant le profil, les sous-collections privées vendeur/acheteur, les annonces publiques dont le compte est propriétaire et jusqu'à 500 notifications reçues. La requête est limitée au UID de la session et aux champs d'appartenance correspondants.
 
 Le bouton et le manifeste JSON précisent que cet aperçu est **partiel**. Les demandes, messages, coordonnées, transactions, avis, signalements, vérifications, données navigateur, sauvegardes et autres prestataires sont exclus. Cette première tranche ne doit pas être présentée comme une réponse complète à une demande d'accès RGPD.
+
+
+La conception de fermeture de compte est détaillée dans [docs/ACCOUNT_DELETION_DESIGN.md](ACCOUNT_DELETION_DESIGN.md). Elle n'active aucune suppression et impose une exécution serveur idempotente, une revue des données partagées et le maintien du plan Firebase autorisé.
