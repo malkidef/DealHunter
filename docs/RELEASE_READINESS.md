@@ -283,7 +283,7 @@ Cette revue statique porte sur le code de la branche d'audit. Elle ne constitue 
 - **Compte / RGPD** : `auth.js` expose la connexion, la création, la réinitialisation du mot de passe, la vérification d'adresse et la déconnexion. Aucun parcours d'export ni de suppression de compte n'est raccordé à l'interface. La règle `users/{uid}` interdit la suppression du document parent ; les sous-collections ne sont pas supprimées automatiquement avec ce parent.
 - **Notifications** : le code client charge `notifications` et écoute les événements de notification. Des déclencheurs et un batch de notification existent. Cela prouve la présence de code, pas la réception effective ni la bonne livraison de chaque événement en production.
 - **Matching** : `firebase/functions/src/index.js` contient encore des déclencheurs historiques sur `seller_listings` et `buyer_requests`. Le batch planifié actuel travaille sur `publicOffers` et `publicNeeds`. Ne pas déployer toutes les fonctions du dossier sans isoler et valider les déclencheurs historiques.
-- **Paiement** : `firebase/functions/package.json` déclare `src/index.js` comme point d'entrée. Le module `src/payments.js` contient des exports Stripe, mais le point d'entrée `src/index.js` ne l'importe pas dans l'état inspecté. Ces exports ne sont donc pas enregistrés par ce point d'entrée. En outre, le module Stripe attend `companies/{companyId}` et des champs tels que `sellerCompanyId` / `amountTotalCents`, alors que l'interface et les règles Firestore actuelles utilisent un modèle de vente fondé sur les UID et `totalAmount`. Une harmonisation de schéma est indispensable avant tout essai de paiement.
+- **Paiement** : `firebase/functions/package.json` déclare `src/index.js` comme point d'entrée. Le point d'entrée `src/index.js` importe effectivement `src/payments.js` via `Object.assign(exports, require("./payments.js"))` : les fonctions Stripe sont donc exportées et seraient incluses dans un déploiement de ce point d'entrée. En outre, le module Stripe attend `companies/{companyId}` et des champs tels que `sellerCompanyId` / `amountTotalCents`, alors que l'interface et les règles Firestore actuelles utilisent un modèle de vente fondé sur les UID et `totalAmount`. Une harmonisation de schéma est indispensable avant tout essai de paiement.
 - **Vérification e-mail** : le code client et les règles Firestore appliquent déjà une vérification d'adresse pour les actions commerciales couvertes. Le parcours de bout en bout avec deux comptes réels reste à effectuer.
 
 ### Décisions de sécurité
@@ -302,3 +302,8 @@ Cette revue statique porte sur le code de la branche d'audit. Elle ne constitue 
 - Réconcilier le schéma des ventes avant de toucher au paiement.
 
 **État :** constats documentés ; aucun export complet, effacement automatisé, déploiement de fonction ni paiement n'est déclaré livré.
+
+
+### Rectification de revue — export du module Stripe (11 décembre 2026)
+
+La lecture complète de `firebase/functions/src/index.js` confirme que le point d'entrée fait `Object.assign(exports, require("./payments.js"))`. La formulation antérieure indiquant que `payments.js` n'était pas importé était erronée et est remplacée ci-dessus. En conséquence, un déploiement du point d'entrée enregistrerait aussi les fonctions Stripe exportées par ce module. Cela renforce la consigne : ne pas déployer le paquet de fonctions en bloc. L'écart entre le schéma Stripe et le modèle de vente actuel demeure à résoudre. Aucun déploiement n'a été exécuté.
