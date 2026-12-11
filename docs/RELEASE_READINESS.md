@@ -245,3 +245,30 @@ Cet addendum distingue les éléments confirmés par l'historique GitHub consult
 - Aucun workflow de déploiement Firebase, aucune fonction Cloud, aucun paiement et aucune modification de facturation n'ont été déclenchés.
 - Cet addendum est préparé sur une branche d'audit séparée : `audit/actualisation-etat-2026-12-11`. La branche `main` et le site public ne sont pas modifiés par cet addendum.
 - Cet audit ne remplace ni une recette réelle, ni un audit de sécurité indépendant, ni une validation juridique.
+
+
+## Mise à jour de l'audit — 11 décembre 2026 (branche de travail)
+
+### Contrôles observés
+- Le workflow « Tests DealHunter » a réussi sur le commit `9ded3fe7d6c3f351f7cce1288ec6f85430414149`, qui contient les changements fonctionnels TED et leur test.
+- Le workflow « Tests des règles Firestore » a réussi sur le même commit (exécution 48683737719).
+- Les commits ultérieurs de cette branche portent sur la concurrence des workflows TED et la documentation ; le commit de cartographie RGPD est documentaire. Les tests doivent néanmoins être relancés sur le HEAD final avant fusion.
+- La PR de travail est [#34](https://github.com/malkidef/DealHunter/pull/34), maintenue en brouillon.
+
+### Corrections de constats historiques
+- La lecture actuelle de `firebase/firestore.rules` montre que `hasVerifiedEmail()` exige `request.auth.token.email_verified == true` et que les écritures des catalogues et parcours commerciaux concernés sont conditionnées à cette vérification.
+- Le test émulateur des règles Firestore inclut des scénarios de vérification d'adresse e-mail. L'ancien constat de novembre disant que cette protection n'existait pas est donc dépassé pour les règles présentes sur cette branche. Il reste à vérifier que ces règles exactes sont déployées dans le projet Firebase réel.
+- Le centre de notifications et la collection `notifications` sont désormais présents dans le code/règles observés ; les notifications visibles et leur réception réelle doivent encore être testées avec des comptes de préproduction.
+
+### Protection des données — état précis
+- `docs/PRIVACY_OPERATIONS.md` décrit la procédure de conception et ses décisions humaines encore requises.
+- `docs/RGPD_DATA_INVENTORY.md` fournit une première cartographie des collections Firestore déclarées dans les règles, des sous-collections privées, des documents partagés, de Firebase Authentication et du stockage navigateur.
+- Le code ne fournit pas encore un parcours complet d'export RGPD et de suppression de compte. Les règles interdisent actuellement la suppression du document racine `users/{uid}`; les sous-collections et documents partagés nécessitent un traitement explicite.
+- L'inventaire doit être comparé au projet Firebase réel et aux fonctions Admin SDK avant de concevoir une suppression exhaustive. Les transactions, messages, avis, signalements et traces nécessaires à des obligations légales ou litiges ne doivent pas être effacés sans politique validée.
+
+### Périmètre inchangé
+- Aucun déploiement, aucune écriture Firestore réelle, aucun secret consulté, aucun changement de facturation ou de plan Firebase.
+- Aucun paiement activé ; les fonctions Stripe et les déclencheurs historiques ne sont pas autorisés au déploiement.
+- La branche `main` et le site public ne sont pas modifiés par cette revue.
+
+**Décision :** les tests automatisés sont encourageants et les constats de sécurité e-mail ont été actualisés. DealHunter reste en préproduction : l'export/effacement RGPD, la validation des données réelles, les tests multi-comptes, les droits des sources et le cadre juridique restent des bloqueurs avant ouverture publique.
