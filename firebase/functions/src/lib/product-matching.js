@@ -81,4 +81,18 @@ function scorePair(listing, request) {
 }
 
 
-module.exports = { scorePair, canonicalCategory, canonicalUnit };
+
+function makeCandidates(listings, requests) {
+  const out = [];
+  for (const listing of listings) {
+    for (const request of requests) {
+      const compatibilityScore = scorePair(listing, request);
+      if (compatibilityScore !== null) {
+        out.push({ listingId: listing.$id, requestId: request.$id, compatibilityScore });
+      }
+    }
+  }
+  return out.sort((a, b) => b.compatibilityScore - a.compatibilityScore);
+}
+
+module.exports = { scorePair, canonicalCategory, canonicalUnit, makeCandidates };
