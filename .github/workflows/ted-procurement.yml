@@ -41,10 +41,10 @@ jobs:
       - name: Publier le flux de revue
         run: |
           mkdir -p data
-          cp output/ted-buyer-opportunities.json data/ted-buyer-opportunities.json
+          cp output/ted-buyer-opportunities.json data/ted-buyer-opportunities-reviewed.json
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/ted-buyer-opportunities.json
+          git add data/ted-buyer-opportunities-reviewed.json
           if git diff --cached --quiet; then
             echo "Le flux TED est déjà à jour."
           else
