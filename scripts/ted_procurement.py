@@ -128,6 +128,28 @@ def fetch_notices(query: str, limit: int = 100) -> tuple[list[dict], int]:
     return rows, total
 
 
+def build_feed(notices: list[dict], total: int, raw_count: int, query: str, collected_at: str) -> dict:
+    """Build the versioned, review-only TED procurement feed contract."""
+    return {
+        "schema_version": 1,
+        "source": "TED — Tenders Electronic Daily",
+        "source_url": "https://ted.europa.eu/",
+        "api_url": API_URL,
+        "query": query,
+        "collected_at": collected_at,
+        "total_matching_notices": total,
+        "raw_count": raw_count,
+        "count": len(notices),
+        "direction": "buyer",
+        "review_status": "pending",
+        "notices": notices,
+        "diagnostic": (
+            "Aucun avis exploitable reconnu. Vérifier les champs renvoyés par TED."
+            if raw_count and not notices else None
+        ),
+    }
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", default="output/ted-buyer-opportunities.json")
@@ -158,23 +180,7 @@ def main() -> int:
         row for item in rows if isinstance(item, dict)
         if (row := normalize_notice(item, collected_at)) is not None
     ]
-    output = {
-        "source": "TED — Tenders Electronic Daily",
-        "source_url": "https://ted.europa.eu/",
-        "api_url": API_URL,
-        "query": args.query,
-        "collected_at": collected_at,
-        "total_matching_notices": total,
-        "raw_count": len(rows),
-        "count": len(normalized),
-        "direction": "buyer",
-        "review_status": "pending",
-        "notices": normalized,
-        "diagnostic": (
-            "Aucun avis exploitable reconnu. Vérifier les champs renvoyés par TED."
-            if rows and not normalized else None
-        ),
-    }
+    output = build_feed(normalized, total, len(rows), args.query, collected_at)
     destination = Path(args.output)
     destination.parent.mkdir(parents=True, exist_ok=True)
     destination.write_text(json.dumps(output, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
