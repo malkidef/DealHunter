@@ -2,7 +2,8 @@ const { onDocumentWritten, onDocumentCreated, onDocumentUpdated } = require("fir
 const { initializeApp } = require("firebase-admin/app");
 const { getFirestore, FieldValue } = require("firebase-admin/firestore");
 const crypto = require("node:crypto");
-const matching = require("../../../functions/matching/src/main.js");
+const matching = require("./lib/product-matching.js");
+const { adaptPublicOffer, adaptPublicNeed } = require("./lib/firestore-adapter.js");
 
 initializeApp();
 const db = getFirestore();
@@ -10,37 +11,11 @@ const PAGE_SIZE = 500;
 const MAX_SCAN = 5000;
 
 function asListing(id, data) {
-  return {
-    $id: id,
-    companyId: data.companyId,
-    productName: data.productName,
-    category: data.category,
-    quantity: data.quantity,
-    unit: data.unit,
-    unitPrice: data.unitPrice,
-    currency: data.currency || "EUR",
-    city: data.city || "",
-    countryCode: data.countryCode || "FR",
-    status: data.status,
-    availableUntil: data.availableUntil || null
-  };
+  return adaptPublicOffer(id, data);
 }
 
 function asRequest(id, data) {
-  return {
-    $id: id,
-    companyId: data.companyId,
-    productName: data.productName,
-    category: data.category,
-    quantity: data.quantity,
-    unit: data.unit,
-    maxUnitPrice: data.maxUnitPrice ?? null,
-    currency: data.currency || "EUR",
-    city: data.city || "",
-    countryCode: data.countryCode || "FR",
-    status: data.status,
-    neededBy: data.neededBy || null
-  };
+  return adaptPublicNeed(id, data);
 }
 
 async function loadByStatus(collectionName, status) {
@@ -78,6 +53,12 @@ async function createSuggestions(listingDoc, requestDocs) {
       tx.create(ref, {
         listingId: listing.$id,
         requestId: request.$id,
+        sellerUid: listing.companyId,
+        buyerUid: request.companyId,
+        participantUids: [listing.companyId, request.companyId],
+        sellerCompany: listing.company,
+        buyerCompany: request.company,
+        product: listing.productName,
         sellerCompanyId: listing.companyId,
         buyerCompanyId: request.companyId,
         compatibilityScore: score,
@@ -90,22 +71,22 @@ async function createSuggestions(listingDoc, requestDocs) {
   return created;
 }
 
-exports.matchOnSellerWrite = onDocumentWritten("seller_listings/{listingId}", async (event) => {
+exports.matchOnSellerWrite = onDocumentWritten("publicOffers/{listingId}", async (event) => {
   if (!event.data?.after?.exists) return;
   const data = event.data.after.data();
   if (data.status !== "active") return;
-  const requests = await loadByStatus("buyer_requests", "open");
+  const requests = await loadByStatus("publicNeeds", "active");
   const created = await createSuggestions(event.data.after, requests);
-  console.log(JSON.stringify({ event: "seller_write", listingId: event.params.listingId, scannedRequests: requests.length, created }));
+  console.log(JSON.stringify({ event: "public_offer_write", listingId: event.params.listingId, scannedRequests: requests.length, created }));
 });
 
-exports.matchOnBuyerWrite = onDocumentWritten("buyer_requests/{requestId}", async (event) => {
+exports.matchOnBuyerWrite = onDocumentWritten("publicNeeds/{requestId}", async (event) => {
   if (!event.data?.after?.exists) return;
   const data = event.data.after.data();
-  if (data.status !== "open") return;
-  const listings = await loadByStatus("seller_listings", "active");
+  if (data.status !== "active") return;
+  const listings = await loadByStatus("publicOffers", "active");
   const created = await createSuggestionsFromRequest(listings, event.data.after);
-  console.log(JSON.stringify({ event: "buyer_write", requestId: event.params.requestId, scannedListings: listings.length, created }));
+  console.log(JSON.stringify({ event: "public_need_write", requestId: event.params.requestId, scannedListings: listings.length, created }));
 });
 
 async function createSuggestionsFromRequest(listingDocs, requestDoc) {
@@ -125,6 +106,12 @@ async function createSuggestionsFromRequest(listingDocs, requestDoc) {
       tx.create(ref, {
         listingId: listing.$id,
         requestId: request.$id,
+        sellerUid: listing.companyId,
+        buyerUid: request.companyId,
+        participantUids: [listing.companyId, request.companyId],
+        sellerCompany: listing.company,
+        buyerCompany: request.company,
+        product: listing.productName,
         sellerCompanyId: listing.companyId,
         buyerCompanyId: request.companyId,
         compatibilityScore: score,
@@ -137,8 +124,9 @@ async function createSuggestionsFromRequest(listingDocs, requestDoc) {
   return created;
 }
 
-// Marketplace payments and seller commission workflow
-Object.assign(exports, require("./payments.js"));
+// Stripe reste volontairement non exporté : le schéma des ventes actuel est incompatible.
+// Ne pas réactiver avant migration, tests d’intégration et validation explicite du propriétaire.
+// Le module payments.js est conservé comme code de travail, mais aucune callable Stripe n’est publiée par cet entrypoint.
 
 
 // Notifications métier : création exclusivement côté serveur (Admin SDK).
@@ -195,6 +183,71 @@ exports.notifyOnMatchRequestDecision = onDocumentUpdated("matchRequests/{request
     relatedId: event.params.requestId
   });
 });
+
+// Notifications pour les mises en relation de services et de travail.
+// Elles utilisent les mêmes IDs idempotents que les autres notifications métier.
+async function notifyOnTypedRequestCreated(event, collectionLabel, title, subjectField) {
+  const request = event.data?.data();
+  if (!request || request.status !== "pending") return;
+  await createPrivateNotification({
+    eventId: event.id,
+    recipientUid: request.recipientUid,
+    type: `${collectionLabel}_request`,
+    title,
+    body: `${String(request.requesterCompany || request.candidateTitle || "Un membre DealHunter").slice(0, 120)} souhaite vous contacter au sujet de ${String(request[subjectField] || "une mise en relation").slice(0, 160)}.`,
+    relatedId: event.params.requestId
+  });
+}
+
+async function notifyOnTypedRequestDecision(event, collectionLabel, title) {
+  const before = event.data?.before?.data();
+  const after = event.data?.after?.data();
+  if (!before || !after || before.status !== "pending" || !["accepted", "rejected"].includes(after.status)) return;
+  await createPrivateNotification({
+    eventId: event.id,
+    recipientUid: after.requesterUid,
+    type: `${collectionLabel}_${after.status}`,
+    title,
+    body: after.status === "accepted"
+      ? "Votre demande a été acceptée. Vous pouvez poursuivre l'échange dans DealHunter."
+      : "Votre demande de mise en relation a été refusée.",
+    relatedId: event.params.requestId
+  });
+}
+
+async function notifyOnTypedMessageCreated(event, requestCollection, collectionLabel, title) {
+  const message = event.data?.data();
+  if (!message || typeof message.requestId !== "string" || typeof message.senderUid !== "string") return;
+  const requestSnap = await db.collection(requestCollection).doc(message.requestId).get();
+  if (!requestSnap.exists) return;
+  const request = requestSnap.data();
+  if (request.status !== "accepted" || !Array.isArray(request.participantUids)
+      || !request.participantUids.includes(message.senderUid)) return;
+  const recipientUid = request.participantUids.find(uid => uid !== message.senderUid);
+  if (!recipientUid) return;
+  await createPrivateNotification({
+    eventId: event.id,
+    recipientUid,
+    type: `${collectionLabel}_message`,
+    title,
+    body: "Vous avez reçu un nouveau message dans une conversation DealHunter.",
+    relatedId: message.requestId
+  });
+}
+
+exports.notifyOnServiceMatchRequestCreated = onDocumentCreated("serviceMatchRequests/{requestId}", (event) =>
+  notifyOnTypedRequestCreated(event, "service", "Nouvelle demande de service", "serviceTitle"));
+exports.notifyOnServiceMatchRequestDecision = onDocumentUpdated("serviceMatchRequests/{requestId}", (event) =>
+  notifyOnTypedRequestDecision(event, "service", "Réponse à votre demande de service"));
+exports.notifyOnServiceMatchMessageCreated = onDocumentCreated("serviceMatchMessages/{messageId}", (event) =>
+  notifyOnTypedMessageCreated(event, "serviceMatchRequests", "service", "Nouveau message de service"));
+
+exports.notifyOnWorkMatchRequestCreated = onDocumentCreated("workMatchRequests/{requestId}", (event) =>
+  notifyOnTypedRequestCreated(event, "work", "Nouvelle mise en relation professionnelle", "openingTitle"));
+exports.notifyOnWorkMatchRequestDecision = onDocumentUpdated("workMatchRequests/{requestId}", (event) =>
+  notifyOnTypedRequestDecision(event, "work", "Réponse à votre demande professionnelle"));
+exports.notifyOnWorkMatchMessageCreated = onDocumentCreated("workMatchMessages/{messageId}", (event) =>
+  notifyOnTypedMessageCreated(event, "workMatchRequests", "work", "Nouveau message professionnel"));
 
 exports.notifyOnMatchMessageCreated = onDocumentCreated("matchMessages/{messageId}", async (event) => {
   const message = event.data?.data();

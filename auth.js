@@ -5,7 +5,7 @@ import {
   sendEmailVerification, reload, onAuthStateChanged, signOut
 } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
 import {
-  getFirestore, doc, getDoc, setDoc, deleteDoc, addDoc, collection, getDocs, updateDoc, query, where, serverTimestamp, writeBatch, runTransaction, limit
+  getFirestore, doc, getDoc, setDoc, deleteDoc, addDoc, collection, getDocs, updateDoc, query, where, serverTimestamp, writeBatch, runTransaction, limit, startAfter
 } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 import { firebaseConfig } from "./firebase-web-config.js";
 
@@ -73,6 +73,168 @@ if (!ready) {
     email: document.getElementById("authEmail").value.trim(),
     password: document.getElementById("authPassword").value
   });
+
+  const exportAccountPreviewButton = document.getElementById("exportAccountPreview");
+  const downloadAccountPreview = async user => {
+    const uid = user.uid;
+    const pageSize = 200;
+    const readAll = async (path, ...constraints) => {
+      const ref = collection(db, ...path);
+      const rows = [];
+      let cursor = null;
+      while (true) {
+        const page = await getDocs(query(
+          ref,
+          ...constraints,
+          limit(pageSize),
+          ...(cursor ? [startAfter(cursor)] : [])
+        ));
+        rows.push(...page.docs.map(item => ({ id: item.id, ...item.data() })));
+        if (page.size < pageSize) break;
+        cursor = page.docs[page.docs.length - 1];
+      }
+      return rows;
+    };
+    const readOwned = (name, field = "ownerUid") =>
+      readAll([name], where(field, "==", uid));
+    const readParticipant = name =>
+      readAll([name], where("participantUids", "array-contains", uid));
+    const [profile, privateSellerOffers, privateBuyerNeeds,
+      ownedPublicOffers, ownedPublicNeeds, serviceOffers, serviceRequests,
+      workerProfiles, workOpenings, matchRequests, serviceMatchRequests,
+      workMatchRequests, deals, matches, reviewsGiven, reviewsReceived,
+      verificationRequests, trustReports, notifications] = await Promise.all([
+      getDoc(doc(db, "users", uid)),
+      readAll(["users", uid, "sellerOffers"]),
+      readAll(["users", uid, "buyerNeeds"]),
+      readOwned("publicOffers"),
+      readOwned("publicNeeds"),
+      readOwned("publicServiceOffers"),
+      readOwned("publicServiceRequests"),
+      readOwned("publicWorkerProfiles"),
+      readOwned("publicWorkOpenings"),
+      readParticipant("matchRequests"),
+      readParticipant("serviceMatchRequests"),
+      readParticipant("workMatchRequests"),
+      readParticipant("deals"),
+      readParticipant("matches"),
+      readOwned("dealReviews", "reviewerUid"),
+      readOwned("dealReviews", "subjectUid"),
+      readOwned("verificationRequests"),
+      readOwned("trustReports", "reporterUid"),
+      readOwned("notifications", "recipientUid")
+    ]);
+
+    // Les documents partagés sont récupérés à partir des demandes auxquelles
+    // le compte participe. Seuls ses propres messages et ses propres coordonnées
+    // sont inclus afin de limiter les données de tiers dans l'archive.
+    const readAcceptedConversation = async (request, messageCollection, contactCollection = null) => {
+      if (request.status !== "accepted") return null;
+      const [messageRows, contact] = await Promise.all([
+        readAll([messageCollection], where("requestId", "==", request.id)),
+        contactCollection
+          ? getDoc(doc(db, contactCollection, request.id + "_" + uid))
+          : Promise.resolve(null)
+      ]);
+      return {
+        requestId: request.id,
+        messagesAuthoredByAccount: messageRows.filter(message => message.senderUid === uid),
+        ownSharedContact: contact?.exists() ? { id: contact.id, ...contact.data() } : null
+      };
+    };
+    const [productConversations, serviceConversations, workConversations] = await Promise.all([
+      Promise.all(matchRequests.map(request => readAcceptedConversation(request, "matchMessages", "matchContacts"))),
+      Promise.all(serviceMatchRequests.map(request => readAcceptedConversation(request, "serviceMatchMessages"))),
+      Promise.all(workMatchRequests.map(request => readAcceptedConversation(request, "workMatchMessages")))
+    ]);
+
+    const payload = {
+      exportType: "dealhunter-account-data-export",
+      schemaVersion: 2,
+      completeness: "expanded-but-not-exhaustive",
+      generatedAt: new Date().toISOString(),
+      account: {
+        uid,
+        email: user.email || null,
+        displayName: user.displayName || null,
+        emailVerified: user.emailVerified
+      },
+      data: {
+        profile: profile.exists() ? profile.data() : null,
+        privateSellerOffers,
+        privateBuyerNeeds,
+        ownedPublicOffers,
+        ownedPublicNeeds,
+        ownedPublicServiceOffers: serviceOffers,
+        ownedPublicServiceRequests: serviceRequests,
+        ownedPublicWorkerProfiles: workerProfiles,
+        ownedPublicWorkOpenings: workOpenings,
+        matchRequests,
+        serviceMatchRequests,
+        workMatchRequests,
+        deals,
+        matches,
+        reviewsGiven,
+        reviewsReceived,
+        verificationRequests,
+        trustReportsFiled: trustReports,
+        receivedNotifications: notifications,
+        productConversations: productConversations.filter(Boolean),
+        serviceConversations: serviceConversations.filter(Boolean),
+        workConversations: workConversations.filter(Boolean)
+      },
+      exclusions: [
+        "Messages écrits par les autres participants : non exportés afin de limiter les données de tiers ; une demande d'accès peut nécessiter une revue et une communication séparée.",
+        "Coordonnées partagées par l'autre participant : non exportées.",
+        "Documents et journaux détenus par Firebase, GitHub, les sauvegardes et autres prestataires.",
+        "Données locales du navigateur, journaux techniques et données éventuellement détenues hors des collections inventoriées.",
+        "Données créées par des fonctions ou intégrations non répertoriées dans l'inventaire.",
+        "Données de tiers contenues dans les messages, signalements ou documents partagés ; une revue humaine peut être nécessaire."
+      ],
+      manifest: {
+        pagination: "Toutes les lectures de collections utilisent une pagination par lots de 200 documents.",
+        includedCollections: [
+          "users/{uid} et sous-collections sellerOffers / buyerNeeds",
+          "publicOffers, publicNeeds, publicServiceOffers, publicServiceRequests",
+          "publicWorkerProfiles, publicWorkOpenings",
+          "matchRequests, serviceMatchRequests, workMatchRequests",
+          "deals, matches, dealReviews, verificationRequests, trustReports, notifications",
+          "matchMessages, serviceMatchMessages, workMatchMessages (messages écrits par le compte uniquement)",
+          "matchContacts (coordonnées partagées par le compte uniquement)"
+        ],
+        notice: "Export élargi du périmètre Firestore accessible au compte ; il ne constitue pas une garantie d'exhaustivité RGPD. Vérifier les exclusions et contacter le responsable du service pour les données détenues par des tiers."
+      }
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = "dealhunter-export-elargi-" + new Date().toISOString().slice(0, 10) + ".json";
+    document.body.append(anchor);
+    anchor.click();
+    anchor.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+  if (exportAccountPreviewButton) {
+    exportAccountPreviewButton.addEventListener("click", async () => {
+      const user = auth.currentUser;
+      if (!user) {
+        status.textContent = "Connecte-toi pour exporter tes données.";
+        return;
+      }
+      exportAccountPreviewButton.disabled = true;
+      status.textContent = "Préparation de l’export élargi de tes données…";
+      try {
+        await downloadAccountPreview(user);
+        status.textContent = "Export élargi JSON téléchargé. Vérifie le manifeste et les exclusions : il n’est pas garanti exhaustif.";
+      } catch (error) {
+        console.error("Export DealHunter impossible :", error);
+        status.textContent = "Export impossible pour le moment. Certaines collections peuvent nécessiter une vérification des droits ou index.";
+      } finally {
+        exportAccountPreviewButton.disabled = false;
+      }
+    });
+  }
 
   const loadNotifications = async user => {
     const snapshot = await getDocs(query(collection(db, "notifications"), where("recipientUid", "==", user.uid), limit(50)));
@@ -410,14 +572,19 @@ if (!ready) {
       if(match.status!=="accepted"||!(match.participantUids||[]).includes(user.uid))throw new Error("Une mise en relation acceptée est nécessaire.");
       const totalAmount=Math.round(quantity*unitPrice*100)/100;
       const isSeller=user.uid===match.sellerUid;
-      await addDoc(collection(db,"deals"),{
-        requestId:d.requestId,sellerUid:match.sellerUid,buyerUid:match.buyerUid,
-        participantUids:[match.sellerUid,match.buyerUid],proposerUid:user.uid,
-        accepterUid:isSeller?match.buyerUid:match.sellerUid,
-        product:String(match.product||"Produit").slice(0,160),quantity,unitPrice,
-        totalAmount,commissionRate:5,commissionAmount:Math.round(totalAmount*0.05*100)/100,
-        status:"proposed",sellerConfirmed:false,buyerConfirmed:false,
-        createdAt:serverTimestamp(),updatedAt:serverTimestamp()
+      const dealRef=doc(db,"deals",d.requestId+"_"+user.uid);
+      await runTransaction(db,async transaction=>{
+        const existing=await transaction.get(dealRef);
+        if(existing.exists())throw new Error("Tu as déjà envoyé une proposition pour cette mise en relation.");
+        transaction.set(dealRef,{
+          requestId:d.requestId,sellerUid:match.sellerUid,buyerUid:match.buyerUid,
+          participantUids:[match.sellerUid,match.buyerUid],proposerUid:user.uid,
+          accepterUid:isSeller?match.buyerUid:match.sellerUid,
+          product:String(match.product||"Produit").slice(0,160),quantity,unitPrice,
+          totalAmount,commissionRate:5,commissionAmount:Math.round(totalAmount*0.05*100)/100,
+          status:"proposed",sellerConfirmed:false,buyerConfirmed:false,
+          createdAt:serverTimestamp(),updatedAt:serverTimestamp()
+        });
       });
       await loadMatchRequests(user);
       status.textContent="Proposition envoyée. Elle devra être acceptée par l’autre entreprise.";
@@ -1137,6 +1304,7 @@ if (!ready) {
     if (accountStatus) accountStatus.textContent = user
       ? "Utilisateur connecté : " + (user.email || user.displayName || "compte utilisateur")
       : "Aucun utilisateur connecté.";
+    if (exportAccountPreviewButton) exportAccountPreviewButton.disabled = !user;
     if (user) {
       const label = document.createElement("span");
       label.className = "auth-user";

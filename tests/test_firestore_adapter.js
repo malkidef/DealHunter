@@ -1,7 +1,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const matching = require("../functions/matching/src/main.js");
-const { adaptPublicOffer, adaptPublicNeed } = require("../functions/matching/src/firestore-adapter.js");
+const matching = require("../firebase/functions/src/lib/product-matching.js");
+const { adaptPublicOffer, adaptPublicNeed } = require("../firebase/functions/src/lib/firestore-adapter.js");
 
 const offer = {
   ownerUid: "seller-uid", company: "Entreprise A", product: "Moteurs électriques",
@@ -69,4 +69,24 @@ test("rejette les prix et codes de pays ou devise invalides", () => {
   assert.throws(() => adaptPublicOffer("bad-price", { ...offer, unitPrice: 0 }), /unitPrice/);
   assert.throws(() => adaptPublicOffer("bad-currency", { ...offer, currency: "EURO" }), /currency/);
   assert.throws(() => adaptPublicNeed("bad-country", { ...need, countryCode: "USA" }), /countryCode/);
+});
+
+test("accepte une localisation ou une raison sociale absente dans les annonces publiques", () => {
+  const listing = adaptPublicOffer("offer-no-location", { ...offer, company: "", location: "" });
+  const request = adaptPublicNeed("need-no-location", { ...need, company: "", location: "" });
+  assert.equal(listing.city, "");
+  assert.equal(request.city, "");
+  assert.equal(listing.company, "");
+  assert.equal(request.company, "");
+  assert.notEqual(matching.scorePair(listing, request), null);
+});
+
+test("le module livré avec Firebase produit les mêmes candidats que le pont Firestore", () => {
+  const listing = adaptPublicOffer("offer-batch", offer);
+  const request = adaptPublicNeed("need-batch", need);
+  const candidates = matching.makeCandidates([listing], [request]);
+  assert.equal(candidates.length, 1);
+  assert.equal(candidates[0].listingId, "offer-batch");
+  assert.equal(candidates[0].requestId, "need-batch");
+  assert.ok(candidates[0].compatibilityScore > 0);
 });
