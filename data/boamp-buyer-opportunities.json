@@ -2,7 +2,7 @@
   "source": "BOAMP — API open data DILA",
   "source_url": "https://boamp-datadila.opendatasoft.com/explore/dataset/boamp/api/",
   "license": "Licence Ouverte / Open Licence",
-  "collected_at": "2026-12-24T12:36:32.586142+00:00",
+  "collected_at": "2026-12-25T12:22:33.152591+00:00",
   "count": 100,
   "notices": [
     {
@@ -734,6 +734,20 @@
       "reason": "Marché principalement lié à une prestation de services."
     },
     {
+      "id": "26_124997",
+      "title": "Travaux de remplacement de l'ascenseur Gabriel et prestations associées - Cci Bordeaux Gironde",
+      "buyer": "Cci Bordeaux Gironde",
+      "place": "33",
+      "deadline": "2027-01-28T18:00:00+00:00",
+      "url": "https://www.boamp.fr/pages/avis/?q=idweb:26-124997",
+      "source": "BOAMP / DILA",
+      "verified": false,
+      "category": "Services et prestations",
+      "kind": "services",
+      "relevance": "faible",
+      "reason": "Marché principalement lié à une prestation de services."
+    },
+    {
       "id": "26_124172",
       "title": "TRAVAUX DE RENOVATION ET DE REMISE EN PEINTURE DU PONT DE L'UNIVERSITE - COMMUNE DE LYON (2ème et 7ème ARRONDISSEMENTS)",
       "buyer": "Métropole de Lyon DGEEP",
@@ -1362,20 +1376,6 @@
       "kind": "inconnu",
       "relevance": "à vérifier",
       "reason": "Intitulé insuffisant pour déterminer le type de besoin."
-    },
-    {
-      "id": "26_124873",
-      "title": "Fourniture et livraison de produits, de matériaux et de petit outillage pour l'entretien des terrains de sport, des espaces verts et la propreté urbaine",
-      "buyer": "LE PECQ (COMMUNE)",
-      "place": "75, 78, 92, 95",
-      "deadline": "2027-01-26T17:00:00+00:00",
-      "url": "https://www.boamp.fr/pages/avis/?q=idweb:26-124873",
-      "source": "BOAMP / DILA",
-      "verified": false,
-      "category": "Services et prestations",
-      "kind": "services",
-      "relevance": "faible",
-      "reason": "Marché principalement lié à une prestation de services."
     },
     {
       "id": "26_124898",
