@@ -4,7 +4,7 @@
 
 Le connecteur appelle l'API officielle TED v3 `POST /v3/notices/search`, sans clé API pour la recherche d'avis déjà publiés. Il extrait les avis de marché et conserve le titre, le numéro de publication, l'acheteur, le pays, les dates et le type d'avis lorsqu'ils sont présents.
 
-La collecte est limitée à 250 avis par exécution et le flux est publié dans `data/ted-buyer-opportunities.json`. L'exécution automatique est programmée tous les deux jours ; elle peut aussi être lancée manuellement depuis GitHub Actions.
+La collecte est limitée à 250 avis par exécution et le flux de revue est publié séparément dans `data/ted-procurement-review.json`. Le flux affiché dans l'interface reste `data/ted-buyer-opportunities.json`, produit par le collecteur quotidien `scripts/collect_ted.py`. Cette séparation évite qu'un collecteur remplace les données attendues par l'interface. L'exécution automatique est programmée tous les deux jours ; elle peut aussi être lancée manuellement depuis GitHub Actions.
 
 ## Prudence sur les données
 
