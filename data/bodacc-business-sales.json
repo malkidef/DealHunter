@@ -4,7 +4,7 @@
   "api_url": "https://bodacc-datadila.opendatasoft.com/explore/dataset/annonces-commerciales/api/",
   "license": "Licence Ouverte / Open Licence 2.0",
   "attribution": "Données : DILA / BODACC",
-  "collected_at": "2026-12-28T14:50:49.606184+00:00",
+  "collected_at": "2026-12-29T13:58:24.983392+00:00",
   "count": 100,
   "notice_type": "Ventes et cessions d'entreprises ou de fonds",
   "important_notice": "Ces annonces légales signalent des ventes ou cessions. Elles ne décrivent pas des stocks disponibles et ne constituent pas des offres de marchandises.",
@@ -23,7 +23,7 @@
       "review_status": "pending",
       "signal_type": "cession_entreprise_ou_fonds",
       "is_inventory": false,
-      "collected_at": "2026-12-28T14:50:49.606184+00:00"
+      "collected_at": "2026-12-29T13:58:24.983392+00:00"
     },
     {
       "source_listing_id": "A20260249539",
@@ -39,7 +39,7 @@
       "review_status": "pending",
       "signal_type": "cession_entreprise_ou_fonds",
       "is_inventory": false,
-      "collected_at": "2026-12-28T14:50:49.606184+00:00"
+      "collected_at": "2026-12-29T13:58:24.983392+00:00"
     },
     {
       "source_listing_id": "A20260249121",
@@ -55,7 +55,7 @@
       "review_status": "pending",
       "signal_type": "cession_entreprise_ou_fonds",
       "is_inventory": false,
-      "collected_at": "2026-12-28T14:50:49.606184+00:00"
+      "collected_at": "2026-12-29T13:58:24.983392+00:00"
     },
     {
       "source_listing_id": "A20260249879",
@@ -71,7 +71,7 @@
       "review_status": "pending",
       "signal_type": "cession_entreprise_ou_fonds",
       "is_inventory": false,
-      "collected_at": "2026-12-28T14:50:49.606184+00:00"
+      "collected_at": "2026-12-29T13:58:24.983392+00:00"
     },
     {
       "source_listing_id": "A20260249882",
@@ -87,7 +87,7 @@
       "review_status": "pending",
       "signal_type": "cession_entreprise_ou_fonds",
       "is_inventory": false,
-      "collected_at": "2026-12-28T14:50:49.606184+00:00"
+      "collected_at": "2026-12-29T13:58:24.983392+00:00"
     },
     {
       "source_listing_id": "A20260249883",
@@ -103,7 +103,7 @@
       "review_status": "pending",
       "signal_type": "cession_entreprise_ou_fonds",
       "is_inventory": false,
-      "collected_at": "2026-12-28T14:50:49.606184+00:00"
+      "collected_at": "2026-12-29T13:58:24.983392+00:00"
     },
     {
       "source_listing_id": "A202602493289",
@@ -119,7 +119,7 @@
       "review_status": "pending",
       "signal_type": "cession_entreprise_ou_fonds",
       "is_inventory": false,
-      "collected_at": "2026-12-28T14:50:49.606184+00:00"
+      "collected_at": "2026-12-29T13:58:24.983392+00:00"
     },
     {
       "source_listing_id": "A202602493932",
@@ -135,7 +135,7 @@
       "review_status": "pending",
       "signal_type": "cession_entreprise_ou_fonds",
       "is_inventory": false,
-      "collected_at": "2026-12-28T14:50:49.606184+00:00"
+      "collected_at": "2026-12-29T13:58:24.983392+00:00"
     },
     {
       "source_listing_id": "A20260249141",
@@ -151,7 +151,7 @@
       "review_status": "pending",
       "signal_type": "cession_entreprise_ou_fonds",
       "is_inventory": false,
-      "collected_at": "2026-12-28T14:50:49.606184+00:00"
+      "collected_at": "2026-12-29T13:58:24.983392+00:00"
     },
     {
       "source_listing_id": "A20260249156",
@@ -167,7 +167,7 @@
       "review_status": "pending",
       "signal_type": "cession_entreprise_ou_fonds",
       "is_inventory": false,
-      "collected_at": "2026-12-28T14:50:49.606184+00:00"
+      "collected_at": "2026-12-29T13:58:24.983392+00:00"
     },
     {
       "source_listing_id": "A20260249248",
@@ -183,7 +183,7 @@
       "review_status": "pending",
       "signal_type": "cession_entreprise_ou_fonds",
       "is_inventory": false,
-      "collected_at": "2026-12-28T14:50:49.606184+00:00"
+      "collected_at": "2026-12-29T13:58:24.983392+00:00"
     },
     {
       "source_listing_id": "A20260249412",
@@ -199,7 +199,7 @@
       "review_status": "pending",
       "signal_type": "cession_entreprise_ou_fonds",
       "is_inventory": false,
-      "collected_at": "2026-12-28T14:50:49.606184+00:00"
+      "collected_at": "2026-12-29T13:58:24.983392+00:00"
     },
     {
       "source_listing_id": "A202602491065",
@@ -215,7 +215,7 @@
       "review_status": "pending",
       "signal_type": "cession_entreprise_ou_fonds",
       "is_inventory": false,
-      "collected_at": "2026-12-28T14:50:49.606184+00:00"
+      "collected_at": "2026-12-29T13:58:24.983392+00:00"
     },
     {
       "source_listing_id": "A20260249821",
@@ -231,7 +231,7 @@
       "review_status": "pending",
       "signal_type": "cession_entreprise_ou_fonds",
       "is_inventory": false,
-      "collected_at": "2026-12-28T14:50:49.606184+00:00"
+      "collected_at": "2026-12-29T13:58:24.983392+00:00"
     },
     {
       "source_listing_id": "A202602491671",
@@ -247,7 +247,7 @@
       "review_status": "pending",
       "signal_type": "cession_entreprise_ou_fonds",
       "is_inventory": false,
-      "collected_at": "2026-12-28T14:50:49.606184+00:00"
+      "collected_at": "2026-12-29T13:58:24.983392+00:00"
     },
     {
       "source_listing_id": "A202602491757",
@@ -263,7 +263,7 @@
       "review_status": "pending",
       "signal_type": "cession_entreprise_ou_fonds",
       "is_inventory": false,
-      "collected_at": "2026-12-28T14:50:49.606184+00:00"
+      "collected_at": "2026-12-29T13:58:24.983392+00:00"
     },
     {
       "source_listing_id": "A202602492294",
@@ -279,7 +279,7 @@
       "review_status": "pending",
       "signal_type": "cession_entreprise_ou_fonds",
       "is_inventory": false,
-      "collected_at": "2026-12-28T14:50:49.606184+00:00"
+      "collected_at": "2026-12-29T13:58:24.983392+00:00"
     },
     {
       "source_listing_id": "A202602492474",
@@ -295,7 +295,7 @@
       "review_status": "pending",
       "signal_type": "cession_entreprise_ou_fonds",
       "is_inventory": false,
-      "collected_at": "2026-12-28T14:50:49.606184+00:00"
+      "collected_at": "2026-12-29T13:58:24.983392+00:00"
     },
     {
       "source_listing_id": "A202602492431",
@@ -311,7 +311,7 @@
       "review_status": "pending",
       "signal_type": "cession_entreprise_ou_fonds",
       "is_inventory": false,
-      "collected_at": "2026-12-28T14:50:49.606184+00:00"
+      "collected_at": "2026-12-29T13:58:24.983392+00:00"
     },
     {
       "source_listing_id": "A202602492472",
@@ -327,7 +327,7 @@
       "review_status": "pending",
       "signal_type": "cession_entreprise_ou_fonds",
       "is_inventory": false,
-      "collected_at": "2026-12-28T14:50:49.606184+00:00"
+      "collected_at": "2026-12-29T13:58:24.983392+00:00"
     },
     {
       "source_listing_id": "A202602493000",
@@ -343,7 +343,7 @@
       "review_status": "pending",
       "signal_type": "cession_entreprise_ou_fonds",
       "is_inventory": false,
-      "collected_at": "2026-12-28T14:50:49.606184+00:00"
+      "collected_at": "2026-12-29T13:58:24.983392+00:00"
     },
     {
       "source_listing_id": "A20260249430",
@@ -359,7 +359,7 @@
       "review_status": "pending",
       "signal_type": "cession_entreprise_ou_fonds",
       "is_inventory": false,
-      "collected_at": "2026-12-28T14:50:49.606184+00:00"
+      "collected_at": "2026-12-29T13:58:24.983392+00:00"
     },
     {
       "source_listing_id": "A20260249460",
@@ -375,7 +375,7 @@
       "review_status": "pending",
       "signal_type": "cession_entreprise_ou_fonds",
       "is_inventory": false,
-      "collected_at": "2026-12-28T14:50:49.606184+00:00"
+      "collected_at": "2026-12-29T13:58:24.983392+00:00"
     },
     {
       "source_listing_id": "A202602491601",
@@ -391,7 +391,7 @@
       "review_status": "pending",
       "signal_type": "cession_entreprise_ou_fonds",
       "is_inventory": false,
-      "collected_at": "2026-12-28T14:50:49.606184+00:00"
+      "collected_at": "2026-12-29T13:58:24.983392+00:00"
     },
     {
       "source_listing_id": "A202602491784",
@@ -407,7 +407,7 @@
       "review_status": "pending",
       "signal_type": "cession_entreprise_ou_fonds",
       "is_inventory": false,
-      "collected_at": "2026-12-28T14:50:49.606184+00:00"
+      "collected_at": "2026-12-29T13:58:24.983392+00:00"
     },
     {
       "source_listing_id": "A202602491791",
@@ -423,7 +423,7 @@
       "review_status": "pending",
       "signal_type": "cession_entreprise_ou_fonds",
       "is_inventory": false,
-      "collected_at": "2026-12-28T14:50:49.606184+00:00"
+      "collected_at": "2026-12-29T13:58:24.983392+00:00"
     },
     {
       "source_listing_id": "A202602492468",
@@ -439,7 +439,7 @@
       "review_status": "pending",
       "signal_type": "cession_entreprise_ou_fonds",
       "is_inventory": false,
-      "collected_at": "2026-12-28T14:50:49.606184+00:00"
+      "collected_at": "2026-12-29T13:58:24.983392+00:00"
     },
     {
       "source_listing_id": "A202602493842",
@@ -455,7 +455,7 @@
       "review_status": "pending",
       "signal_type": "cession_entreprise_ou_fonds",
       "is_inventory": false,
-      "collected_at": "2026-12-28T14:50:49.606184+00:00"
+      "collected_at": "2026-12-29T13:58:24.983392+00:00"
     },
     {
       "source_listing_id": "A20260249247",
@@ -471,7 +471,7 @@
       "review_status": "pending",
       "signal_type": "cession_entreprise_ou_fonds",
       "is_inventory": false,
-      "collected_at": "2026-12-28T14:50:49.606184+00:00"
+      "collected_at": "2026-12-29T13:58:24.983392+00:00"
     },
     {
       "source_listing_id": "A20260249414",
@@ -487,7 +487,7 @@
       "review_status": "pending",
       "signal_type": "cession_entreprise_ou_fonds",
       "is_inventory": false,
-      "collected_at": "2026-12-28T14:50:49.606184+00:00"
+      "collected_at": "2026-12-29T13:58:24.983392+00:00"
     },
     {
       "source_listing_id": "A202602491514",
@@ -503,7 +503,7 @@
       "review_status": "pending",
       "signal_type": "cession_entreprise_ou_fonds",
       "is_inventory": false,
-      "collected_at": "2026-12-28T14:50:49.606184+00:00"
+      "collected_at": "2026-12-29T13:58:24.983392+00:00"
     },
     {
       "source_listing_id": "A202602492110",
@@ -519,7 +519,7 @@
       "review_status": "pending",
       "signal_type": "cession_entreprise_ou_fonds",
       "is_inventory": false,
-      "collected_at": "2026-12-28T14:50:49.606184+00:00"
+      "collected_at": "2026-12-29T13:58:24.983392+00:00"
     },
     {
       "source_listing_id": "A202602492434",
@@ -535,7 +535,7 @@
       "review_status": "pending",
       "signal_type": "cession_entreprise_ou_fonds",
       "is_inventory": false,
-      "collected_at": "2026-12-28T14:50:49.606184+00:00"
+      "collected_at": "2026-12-29T13:58:24.983392+00:00"
     },
     {
       "source_listing_id": "A202602493246",
@@ -551,7 +551,7 @@
       "review_status": "pending",
       "signal_type": "cession_entreprise_ou_fonds",
       "is_inventory": false,
-      "collected_at": "2026-12-28T14:50:49.606184+00:00"
+      "collected_at": "2026-12-29T13:58:24.983392+00:00"
     },
     {
       "source_listing_id": "A20260249246",
@@ -567,7 +567,7 @@
       "review_status": "pending",
       "signal_type": "cession_entreprise_ou_fonds",
       "is_inventory": false,
-      "collected_at": "2026-12-28T14:50:49.606184+00:00"
+      "collected_at": "2026-12-29T13:58:24.983392+00:00"
     },
     {
       "source_listing_id": "A20260249409",
@@ -583,7 +583,7 @@
       "review_status": "pending",
       "signal_type": "cession_entreprise_ou_fonds",
       "is_inventory": false,
-      "collected_at": "2026-12-28T14:50:49.606184+00:00"
+      "collected_at": "2026-12-29T13:58:24.983392+00:00"
     },
     {
       "source_listing_id": "A20260249410",
@@ -599,7 +599,7 @@
       "review_status": "pending",
       "signal_type": "cession_entreprise_ou_fonds",
       "is_inventory": false,
-      "collected_at": "2026-12-28T14:50:49.606184+00:00"
+      "collected_at": "2026-12-29T13:58:24.983392+00:00"
     },
     {
       "source_listing_id": "A20260249490",
@@ -615,7 +615,7 @@
       "review_status": "pending",
       "signal_type": "cession_entreprise_ou_fonds",
       "is_inventory": false,
-      "collected_at": "2026-12-28T14:50:49.606184+00:00"
+      "collected_at": "2026-12-29T13:58:24.983392+00:00"
     },
     {
       "source_listing_id": "A20260249822",
@@ -631,7 +631,7 @@
       "review_status": "pending",
       "signal_type": "cession_entreprise_ou_fonds",
       "is_inventory": false,
-      "collected_at": "2026-12-28T14:50:49.606184+00:00"
+      "collected_at": "2026-12-29T13:58:24.983392+00:00"
     },
     {
       "source_listing_id": "A202602491605",
@@ -647,7 +647,7 @@
       "review_status": "pending",
       "signal_type": "cession_entreprise_ou_fonds",
       "is_inventory": false,
-      "collected_at": "2026-12-28T14:50:49.606184+00:00"
+      "collected_at": "2026-12-29T13:58:24.983392+00:00"
     },
     {
       "source_listing_id": "A202602491668",
@@ -663,7 +663,7 @@
       "review_status": "pending",
       "signal_type": "cession_entreprise_ou_fonds",
       "is_inventory": false,
-      "collected_at": "2026-12-28T14:50:49.606184+00:00"
+      "collected_at": "2026-12-29T13:58:24.983392+00:00"
     },
     {
       "source_listing_id": "A202602492296",
@@ -679,7 +679,7 @@
       "review_status": "pending",
       "signal_type": "cession_entreprise_ou_fonds",
       "is_inventory": false,
-      "collected_at": "2026-12-28T14:50:49.606184+00:00"
+      "collected_at": "2026-12-29T13:58:24.983392+00:00"
     },
     {
       "source_listing_id": "A202602492297",
@@ -695,7 +695,7 @@
       "review_status": "pending",
       "signal_type": "cession_entreprise_ou_fonds",
       "is_inventory": false,
-      "collected_at": "2026-12-28T14:50:49.606184+00:00"
+      "collected_at": "2026-12-29T13:58:24.983392+00:00"
     },
     {
       "source_listing_id": "A202602492424",
@@ -711,7 +711,7 @@
       "review_status": "pending",
       "signal_type": "cession_entreprise_ou_fonds",
       "is_inventory": false,
-      "collected_at": "2026-12-28T14:50:49.606184+00:00"
+      "collected_at": "2026-12-29T13:58:24.983392+00:00"
     },
     {
       "source_listing_id": "A202602492475",
@@ -727,7 +727,7 @@
       "review_status": "pending",
       "signal_type": "cession_entreprise_ou_fonds",
       "is_inventory": false,
-      "collected_at": "2026-12-28T14:50:49.606184+00:00"
+      "collected_at": "2026-12-29T13:58:24.983392+00:00"
     },
     {
       "source_listing_id": "A202602492256",
@@ -743,7 +743,7 @@
       "review_status": "pending",
       "signal_type": "cession_entreprise_ou_fonds",
       "is_inventory": false,
-      "collected_at": "2026-12-28T14:50:49.606184+00:00"
+      "collected_at": "2026-12-29T13:58:24.983392+00:00"
     },
     {
       "source_listing_id": "A202602492428",
@@ -759,7 +759,7 @@
       "review_status": "pending",
       "signal_type": "cession_entreprise_ou_fonds",
       "is_inventory": false,
-      "collected_at": "2026-12-28T14:50:49.606184+00:00"
+      "collected_at": "2026-12-29T13:58:24.983392+00:00"
     },
     {
       "source_listing_id": "A202602492467",
@@ -775,7 +775,7 @@
       "review_status": "pending",
       "signal_type": "cession_entreprise_ou_fonds",
       "is_inventory": false,
-      "collected_at": "2026-12-28T14:50:49.606184+00:00"
+      "collected_at": "2026-12-29T13:58:24.983392+00:00"
     },
     {
       "source_listing_id": "A202602493387",
@@ -791,7 +791,7 @@
       "review_status": "pending",
       "signal_type": "cession_entreprise_ou_fonds",
       "is_inventory": false,
-      "collected_at": "2026-12-28T14:50:49.606184+00:00"
+      "collected_at": "2026-12-29T13:58:24.983392+00:00"
     },
     {
       "source_listing_id": "A202602493460",
@@ -807,7 +807,7 @@
       "review_status": "pending",
       "signal_type": "cession_entreprise_ou_fonds",
       "is_inventory": false,
-      "collected_at": "2026-12-28T14:50:49.606184+00:00"
+      "collected_at": "2026-12-29T13:58:24.983392+00:00"
     },
     {
       "source_listing_id": "A202602493553",
@@ -823,7 +823,7 @@
       "review_status": "pending",
       "signal_type": "cession_entreprise_ou_fonds",
       "is_inventory": false,
-      "collected_at": "2026-12-28T14:50:49.606184+00:00"
+      "collected_at": "2026-12-29T13:58:24.983392+00:00"
     },
     {
       "source_listing_id": "A20260249408",
@@ -839,7 +839,7 @@
       "review_status": "pending",
       "signal_type": "cession_entreprise_ou_fonds",
       "is_inventory": false,
-      "collected_at": "2026-12-28T14:50:49.606184+00:00"
+      "collected_at": "2026-12-29T13:58:24.983392+00:00"
     },
     {
       "source_listing_id": "A20260249413",
@@ -855,7 +855,7 @@
       "review_status": "pending",
       "signal_type": "cession_entreprise_ou_fonds",
       "is_inventory": false,
-      "collected_at": "2026-12-28T14:50:49.606184+00:00"
+      "collected_at": "2026-12-29T13:58:24.983392+00:00"
     },
     {
       "source_listing_id": "A202602491063",
@@ -871,7 +871,7 @@
       "review_status": "pending",
       "signal_type": "cession_entreprise_ou_fonds",
       "is_inventory": false,
-      "collected_at": "2026-12-28T14:50:49.606184+00:00"
+      "collected_at": "2026-12-29T13:58:24.983392+00:00"
     },
     {
       "source_listing_id": "A202602491515",
@@ -887,7 +887,7 @@
       "review_status": "pending",
       "signal_type": "cession_entreprise_ou_fonds",
       "is_inventory": false,
-      "collected_at": "2026-12-28T14:50:49.606184+00:00"
+      "collected_at": "2026-12-29T13:58:24.983392+00:00"
     },
     {
       "source_listing_id": "A202602491170",
@@ -903,7 +903,7 @@
       "review_status": "pending",
       "signal_type": "cession_entreprise_ou_fonds",
       "is_inventory": false,
-      "collected_at": "2026-12-28T14:50:49.606184+00:00"
+      "collected_at": "2026-12-29T13:58:24.983392+00:00"
     },
     {
       "source_listing_id": "A202602491669",
@@ -919,7 +919,7 @@
       "review_status": "pending",
       "signal_type": "cession_entreprise_ou_fonds",
       "is_inventory": false,
-      "collected_at": "2026-12-28T14:50:49.606184+00:00"
+      "collected_at": "2026-12-29T13:58:24.983392+00:00"
     },
     {
       "source_listing_id": "A202602492108",
@@ -935,7 +935,7 @@
       "review_status": "pending",
       "signal_type": "cession_entreprise_ou_fonds",
       "is_inventory": false,
-      "collected_at": "2026-12-28T14:50:49.606184+00:00"
+      "collected_at": "2026-12-29T13:58:24.983392+00:00"
     },
     {
       "source_listing_id": "A202602492169",
@@ -951,7 +951,7 @@
       "review_status": "pending",
       "signal_type": "cession_entreprise_ou_fonds",
       "is_inventory": false,
-      "collected_at": "2026-12-28T14:50:49.606184+00:00"
+      "collected_at": "2026-12-29T13:58:24.983392+00:00"
     },
     {
       "source_listing_id": "A202602492172",
@@ -967,7 +967,7 @@
       "review_status": "pending",
       "signal_type": "cession_entreprise_ou_fonds",
       "is_inventory": false,
-      "collected_at": "2026-12-28T14:50:49.606184+00:00"
+      "collected_at": "2026-12-29T13:58:24.983392+00:00"
     },
     {
       "source_listing_id": "A202602492430",
@@ -983,7 +983,7 @@
       "review_status": "pending",
       "signal_type": "cession_entreprise_ou_fonds",
       "is_inventory": false,
-      "collected_at": "2026-12-28T14:50:49.606184+00:00"
+      "collected_at": "2026-12-29T13:58:24.983392+00:00"
     },
     {
       "source_listing_id": "A202602492463",
@@ -999,7 +999,7 @@
       "review_status": "pending",
       "signal_type": "cession_entreprise_ou_fonds",
       "is_inventory": false,
-      "collected_at": "2026-12-28T14:50:49.606184+00:00"
+      "collected_at": "2026-12-29T13:58:24.983392+00:00"
     },
     {
       "source_listing_id": "A202602492465",
@@ -1015,7 +1015,7 @@
       "review_status": "pending",
       "signal_type": "cession_entreprise_ou_fonds",
       "is_inventory": false,
-      "collected_at": "2026-12-28T14:50:49.606184+00:00"
+      "collected_at": "2026-12-29T13:58:24.983392+00:00"
     },
     {
       "source_listing_id": "A202602492470",
@@ -1031,7 +1031,7 @@
       "review_status": "pending",
       "signal_type": "cession_entreprise_ou_fonds",
       "is_inventory": false,
-      "collected_at": "2026-12-28T14:50:49.606184+00:00"
+      "collected_at": "2026-12-29T13:58:24.983392+00:00"
     },
     {
       "source_listing_id": "A202602493713",
@@ -1047,7 +1047,7 @@
       "review_status": "pending",
       "signal_type": "cession_entreprise_ou_fonds",
       "is_inventory": false,
-      "collected_at": "2026-12-28T14:50:49.606184+00:00"
+      "collected_at": "2026-12-29T13:58:24.983392+00:00"
     },
     {
       "source_listing_id": "A20260249140",
@@ -1063,7 +1063,7 @@
       "review_status": "pending",
       "signal_type": "cession_entreprise_ou_fonds",
       "is_inventory": false,
-      "collected_at": "2026-12-28T14:50:49.606184+00:00"
+      "collected_at": "2026-12-29T13:58:24.983392+00:00"
     },
     {
       "source_listing_id": "A20260249154",
@@ -1079,7 +1079,7 @@
       "review_status": "pending",
       "signal_type": "cession_entreprise_ou_fonds",
       "is_inventory": false,
-      "collected_at": "2026-12-28T14:50:49.606184+00:00"
+      "collected_at": "2026-12-29T13:58:24.983392+00:00"
     },
     {
       "source_listing_id": "A20260249441",
@@ -1095,7 +1095,7 @@
       "review_status": "pending",
       "signal_type": "cession_entreprise_ou_fonds",
       "is_inventory": false,
-      "collected_at": "2026-12-28T14:50:49.606184+00:00"
+      "collected_at": "2026-12-29T13:58:24.983392+00:00"
     },
     {
       "source_listing_id": "A20260249215",
@@ -1111,7 +1111,7 @@
       "review_status": "pending",
       "signal_type": "cession_entreprise_ou_fonds",
       "is_inventory": false,
-      "collected_at": "2026-12-28T14:50:49.606184+00:00"
+      "collected_at": "2026-12-29T13:58:24.983392+00:00"
     },
     {
       "source_listing_id": "A20260249672",
@@ -1127,7 +1127,7 @@
       "review_status": "pending",
       "signal_type": "cession_entreprise_ou_fonds",
       "is_inventory": false,
-      "collected_at": "2026-12-28T14:50:49.606184+00:00"
+      "collected_at": "2026-12-29T13:58:24.983392+00:00"
     },
     {
       "source_listing_id": "A20260249884",
@@ -1143,7 +1143,7 @@
       "review_status": "pending",
       "signal_type": "cession_entreprise_ou_fonds",
       "is_inventory": false,
-      "collected_at": "2026-12-28T14:50:49.606184+00:00"
+      "collected_at": "2026-12-29T13:58:24.983392+00:00"
     },
     {
       "source_listing_id": "A202602491494",
@@ -1159,7 +1159,7 @@
       "review_status": "pending",
       "signal_type": "cession_entreprise_ou_fonds",
       "is_inventory": false,
-      "collected_at": "2026-12-28T14:50:49.606184+00:00"
+      "collected_at": "2026-12-29T13:58:24.983392+00:00"
     },
     {
       "source_listing_id": "A202602492295",
@@ -1175,7 +1175,7 @@
       "review_status": "pending",
       "signal_type": "cession_entreprise_ou_fonds",
       "is_inventory": false,
-      "collected_at": "2026-12-28T14:50:49.606184+00:00"
+      "collected_at": "2026-12-29T13:58:24.983392+00:00"
     },
     {
       "source_listing_id": "A202602492423",
@@ -1191,7 +1191,7 @@
       "review_status": "pending",
       "signal_type": "cession_entreprise_ou_fonds",
       "is_inventory": false,
-      "collected_at": "2026-12-28T14:50:49.606184+00:00"
+      "collected_at": "2026-12-29T13:58:24.983392+00:00"
     },
     {
       "source_listing_id": "A202602492425",
@@ -1207,7 +1207,7 @@
       "review_status": "pending",
       "signal_type": "cession_entreprise_ou_fonds",
       "is_inventory": false,
-      "collected_at": "2026-12-28T14:50:49.606184+00:00"
+      "collected_at": "2026-12-29T13:58:24.983392+00:00"
     },
     {
       "source_listing_id": "A202602492168",
@@ -1223,7 +1223,7 @@
       "review_status": "pending",
       "signal_type": "cession_entreprise_ou_fonds",
       "is_inventory": false,
-      "collected_at": "2026-12-28T14:50:49.606184+00:00"
+      "collected_at": "2026-12-29T13:58:24.983392+00:00"
     },
     {
       "source_listing_id": "A202602492254",
@@ -1239,7 +1239,7 @@
       "review_status": "pending",
       "signal_type": "cession_entreprise_ou_fonds",
       "is_inventory": false,
-      "collected_at": "2026-12-28T14:50:49.606184+00:00"
+      "collected_at": "2026-12-29T13:58:24.983392+00:00"
     },
     {
       "source_listing_id": "A202602492255",
@@ -1255,7 +1255,7 @@
       "review_status": "pending",
       "signal_type": "cession_entreprise_ou_fonds",
       "is_inventory": false,
-      "collected_at": "2026-12-28T14:50:49.606184+00:00"
+      "collected_at": "2026-12-29T13:58:24.983392+00:00"
     },
     {
       "source_listing_id": "A202602492471",
@@ -1271,7 +1271,7 @@
       "review_status": "pending",
       "signal_type": "cession_entreprise_ou_fonds",
       "is_inventory": false,
-      "collected_at": "2026-12-28T14:50:49.606184+00:00"
+      "collected_at": "2026-12-29T13:58:24.983392+00:00"
     },
     {
       "source_listing_id": "A202602493089",
@@ -1287,7 +1287,7 @@
       "review_status": "pending",
       "signal_type": "cession_entreprise_ou_fonds",
       "is_inventory": false,
-      "collected_at": "2026-12-28T14:50:49.606184+00:00"
+      "collected_at": "2026-12-29T13:58:24.983392+00:00"
     },
     {
       "source_listing_id": "A202602493552",
@@ -1303,7 +1303,7 @@
       "review_status": "pending",
       "signal_type": "cession_entreprise_ou_fonds",
       "is_inventory": false,
-      "collected_at": "2026-12-28T14:50:49.606184+00:00"
+      "collected_at": "2026-12-29T13:58:24.983392+00:00"
     },
     {
       "source_listing_id": "A202602493933",
@@ -1319,7 +1319,7 @@
       "review_status": "pending",
       "signal_type": "cession_entreprise_ou_fonds",
       "is_inventory": false,
-      "collected_at": "2026-12-28T14:50:49.606184+00:00"
+      "collected_at": "2026-12-29T13:58:24.983392+00:00"
     },
     {
       "source_listing_id": "A202602491",
@@ -1335,7 +1335,7 @@
       "review_status": "pending",
       "signal_type": "cession_entreprise_ou_fonds",
       "is_inventory": false,
-      "collected_at": "2026-12-28T14:50:49.606184+00:00"
+      "collected_at": "2026-12-29T13:58:24.983392+00:00"
     },
     {
       "source_listing_id": "A20260249142",
@@ -1351,7 +1351,7 @@
       "review_status": "pending",
       "signal_type": "cession_entreprise_ou_fonds",
       "is_inventory": false,
-      "collected_at": "2026-12-28T14:50:49.606184+00:00"
+      "collected_at": "2026-12-29T13:58:24.983392+00:00"
     },
     {
       "source_listing_id": "A20260249153",
@@ -1367,7 +1367,7 @@
       "review_status": "pending",
       "signal_type": "cession_entreprise_ou_fonds",
       "is_inventory": false,
-      "collected_at": "2026-12-28T14:50:49.606184+00:00"
+      "collected_at": "2026-12-29T13:58:24.983392+00:00"
     },
     {
       "source_listing_id": "A20260249245",
@@ -1383,7 +1383,7 @@
       "review_status": "pending",
       "signal_type": "cession_entreprise_ou_fonds",
       "is_inventory": false,
-      "collected_at": "2026-12-28T14:50:49.606184+00:00"
+      "collected_at": "2026-12-29T13:58:24.983392+00:00"
     },
     {
       "source_listing_id": "A20260249249",
@@ -1399,7 +1399,7 @@
       "review_status": "pending",
       "signal_type": "cession_entreprise_ou_fonds",
       "is_inventory": false,
-      "collected_at": "2026-12-28T14:50:49.606184+00:00"
+      "collected_at": "2026-12-29T13:58:24.983392+00:00"
     },
     {
       "source_listing_id": "A20260249458",
@@ -1415,7 +1415,7 @@
       "review_status": "pending",
       "signal_type": "cession_entreprise_ou_fonds",
       "is_inventory": false,
-      "collected_at": "2026-12-28T14:50:49.606184+00:00"
+      "collected_at": "2026-12-29T13:58:24.983392+00:00"
     },
     {
       "source_listing_id": "A20260249878",
@@ -1431,7 +1431,7 @@
       "review_status": "pending",
       "signal_type": "cession_entreprise_ou_fonds",
       "is_inventory": false,
-      "collected_at": "2026-12-28T14:50:49.606184+00:00"
+      "collected_at": "2026-12-29T13:58:24.983392+00:00"
     },
     {
       "source_listing_id": "A20260249881",
@@ -1447,7 +1447,7 @@
       "review_status": "pending",
       "signal_type": "cession_entreprise_ou_fonds",
       "is_inventory": false,
-      "collected_at": "2026-12-28T14:50:49.606184+00:00"
+      "collected_at": "2026-12-29T13:58:24.983392+00:00"
     },
     {
       "source_listing_id": "A20260249885",
@@ -1463,7 +1463,7 @@
       "review_status": "pending",
       "signal_type": "cession_entreprise_ou_fonds",
       "is_inventory": false,
-      "collected_at": "2026-12-28T14:50:49.606184+00:00"
+      "collected_at": "2026-12-29T13:58:24.983392+00:00"
     },
     {
       "source_listing_id": "A202602491057",
@@ -1479,7 +1479,7 @@
       "review_status": "pending",
       "signal_type": "cession_entreprise_ou_fonds",
       "is_inventory": false,
-      "collected_at": "2026-12-28T14:50:49.606184+00:00"
+      "collected_at": "2026-12-29T13:58:24.983392+00:00"
     },
     {
       "source_listing_id": "A20260249670",
@@ -1495,7 +1495,7 @@
       "review_status": "pending",
       "signal_type": "cession_entreprise_ou_fonds",
       "is_inventory": false,
-      "collected_at": "2026-12-28T14:50:49.606184+00:00"
+      "collected_at": "2026-12-29T13:58:24.983392+00:00"
     },
     {
       "source_listing_id": "A202602491756",
@@ -1511,7 +1511,7 @@
       "review_status": "pending",
       "signal_type": "cession_entreprise_ou_fonds",
       "is_inventory": false,
-      "collected_at": "2026-12-28T14:50:49.606184+00:00"
+      "collected_at": "2026-12-29T13:58:24.983392+00:00"
     },
     {
       "source_listing_id": "A202602491783",
@@ -1527,7 +1527,7 @@
       "review_status": "pending",
       "signal_type": "cession_entreprise_ou_fonds",
       "is_inventory": false,
-      "collected_at": "2026-12-28T14:50:49.606184+00:00"
+      "collected_at": "2026-12-29T13:58:24.983392+00:00"
     },
     {
       "source_listing_id": "A202602491883",
@@ -1543,7 +1543,7 @@
       "review_status": "pending",
       "signal_type": "cession_entreprise_ou_fonds",
       "is_inventory": false,
-      "collected_at": "2026-12-28T14:50:49.606184+00:00"
+      "collected_at": "2026-12-29T13:58:24.983392+00:00"
     },
     {
       "source_listing_id": "A202602492013",
@@ -1559,7 +1559,7 @@
       "review_status": "pending",
       "signal_type": "cession_entreprise_ou_fonds",
       "is_inventory": false,
-      "collected_at": "2026-12-28T14:50:49.606184+00:00"
+      "collected_at": "2026-12-29T13:58:24.983392+00:00"
     },
     {
       "source_listing_id": "A20260249102",
@@ -1575,7 +1575,7 @@
       "review_status": "pending",
       "signal_type": "cession_entreprise_ou_fonds",
       "is_inventory": false,
-      "collected_at": "2026-12-28T14:50:49.606184+00:00"
+      "collected_at": "2026-12-29T13:58:24.983392+00:00"
     },
     {
       "source_listing_id": "A20260249361",
@@ -1591,7 +1591,7 @@
       "review_status": "pending",
       "signal_type": "cession_entreprise_ou_fonds",
       "is_inventory": false,
-      "collected_at": "2026-12-28T14:50:49.606184+00:00"
+      "collected_at": "2026-12-29T13:58:24.983392+00:00"
     },
     {
       "source_listing_id": "A20260249442",
@@ -1607,7 +1607,7 @@
       "review_status": "pending",
       "signal_type": "cession_entreprise_ou_fonds",
       "is_inventory": false,
-      "collected_at": "2026-12-28T14:50:49.606184+00:00"
+      "collected_at": "2026-12-29T13:58:24.983392+00:00"
     }
   ]
 }
